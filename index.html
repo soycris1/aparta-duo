@@ -18,6 +18,43 @@ dialog{width:min(490px,calc(100vw - 24px));height:fit-content;max-height:90vh;ma
 @media(max-width:380px){.wrap{padding:0 11px}.card{padding:16px}.goalbtn .ico,.hideSmall{display:none}.below{font-size:.8rem}.btn{padding:10px 12px}.next h2{font-size:1.03rem}.two{gap:8px}.choices{gap:4px}.hero{min-height:213px}.link{font-size:.83rem}.badge{font-size:.76rem}.kpi b{font-size:1.09rem}.hero .total{font-size:2rem}.item .ico{width:32px;height:32px}.legend{gap:10px}}
 .brand em{font-style:normal;color:#06755d;font-size:.84rem;font-weight:650;letter-spacing:-.02em;background:#def4ea;padding:5px 8px;border-radius:9px}.switcher{margin:24px 0 0;gap:12px}.switcher .segment{background:#e5ebe8}.switcher .segment button{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 20px;white-space:nowrap}.banner{margin:14px 0 0;padding:12px 18px;background:#e2f2ea;border-radius:18px}.banner .btn{flex:none}.team{grid-column:1/-1}.teamtrack{height:10px;background:#f5a26b;border-radius:10px;overflow:hidden;margin:10px 0 17px}.teamtrack i{display:block;background:#00775d;height:100%}.dot{width:11px;height:11px;border-radius:20px;background:var(--green);flex:none}.dot.peachDot{background:#f5a26b}.team .kpi small{overflow-wrap:anywhere}.welcome{max-width:500px;margin:34px auto}.saving form button,.saving button{pointer-events:none;opacity:.7}.guide{display:grid;gap:12px;padding-left:21px}.guide li::marker{color:var(--green);font-weight:700}.guide a{color:var(--green);font-weight:650}.viewSwitch{margin-bottom:16px}.hint.foot{overflow-wrap:anywhere}.team .kpi+.kpi{border-left:1px solid var(--line);padding-left:18px}#sync{font-size:.85rem}.banner .small{line-height:1.15}.setupText{font-size:.9rem;width:100%;height:95px;resize:vertical}.saving{cursor:wait}.inline a{color:var(--green)}
 @media(max-width:760px){.switcher{display:grid;grid-template-columns:100%;margin-top:14px;gap:3px}.switcher .segment button{padding:10px 6px}.switcher>.row{justify-content:space-between;height:38px;padding:0 5px}.switcher .compact{padding:4px 7px;font-size:.84rem;border:0;background:none;min-height:36px;color:var(--green)}.titleline{margin-top:10px}.banner{margin:6px 0 17px;padding:10px 12px}.banner .btn{font-size:.8rem;padding:8px 11px;max-width:110px;line-height:1.3}.team .kpi+.kpi{padding-left:10px}.team .kpi b{font-size:1rem}.team .kpi small{font-size:.83rem}.team .kpi .number{font-size:1.14rem!important}.brand em{font-size:.75rem}.hero h1{max-width:65%}.next .number{font-size:1.9rem}.kpi b{font-size:1.09rem}.card.stack .two .btn{padding:10px 6px}}
+.intro{max-width:490px;margin:34px auto;overflow:hidden;border-radius:24px;background:white;border:1px solid var(--line)}
+.intro .hero{border-radius:0;min-height:194px;justify-content:center;gap:12px}
+.intro h1,.firstgoal h1{font-size:clamp(1.5rem,6vw,2rem);line-height:1.12;max-width:72%}
+.intro .hero p,.firstgoal .hero p{max-width:59%;font-size:.98rem;color:#e0f2eb}
+.intro .stack{padding:24px;gap:12px}
+.intro small{display:block;line-height:1.45;color:#50665f}
+.firstgoal{max-width:650px;margin:20px auto}
+.firstgoal .hero{gap:24px;min-height:240px}
+.firstgoal .hero p{margin-top:10px}
+.firstgoal .btn{align-self:start}
+.firstgoal .link{margin-top:12px}
+#form.goalsEditor{gap:13px}
+#form.goalsEditor .stack{gap:13px;margin-top:12px}
+#form.goalsEditor details{margin:0}
+#form.goalsEditor .info{padding:12px 14px}
+#form.goalsEditor summary{font-size:.94rem;line-height:1.4}
+.formTip{color:#45635b;font-size:.88rem;line-height:1.4}
+.shareView{padding:12px 14px;background:#edf6f2;border-radius:14px;text-align:left}
+.shareView input{display:block;width:100%;font-size:16px;margin-top:8px;min-width:0;background:white}
+#copyFeedback:empty{display:none}
+#copyFeedback{text-align:center;color:var(--green)}
+#sync{font-weight:500;color:var(--muted)}
+#sync.retry{color:#a03311;font-weight:bold}
+.switcher .segment button{min-height:42px}
+.switcher+div.titleline{margin-top:15px}
+dialog input,dialog select,.cash{min-width:0}
+@media(max-width:760px){
+.intro{margin:16px auto}.intro .stack{padding:20px}.intro .hero{min-height:173px}
+.firstgoal{margin:10px auto}.firstgoal .hero{min-height:215px}
+.switcher+div.titleline{margin-top:5px}
+#form.goalsEditor label{font-size:.9rem}
+#form.goalsEditor details{padding:9px 12px}
+#form.goalsEditor .choices{gap:4px}
+#form.goalsEditor .choices button{min-width:0;flex:1}
+.switcher>.row{height:44px}.switcher .compact{min-height:44px}
+}
+@media(max-width:385px){.titleline .compact{font-size:.82rem;padding:8px}.titleline .compact svg{display:none}.switcher .segment button{font-size:.86rem}}
 </style>
 </head>
 <body>
@@ -158,9 +195,15 @@ function save(nd){chosen[space]=nd.active;db=nd}
 const publicURL='https://soycris1.github.io/aparta-duo/';
 let auth,rt,authApi,rtApi,provider,session=null,busyLogin=false;
 const dayMX=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-function welcome(msg='',retry=false){if(onDevice)return;
+function welcome(msg='',retry=false){
+ if(onDevice)return;
  $('tools').innerHTML=$('nav').innerHTML='';
- $('main').innerHTML='<div class="grid push"><section class="card hero">'+art(false)+'<div><h1>Tu plan de ahorro</h1><p class="push" style="max-width:55%">Descubre cuánto apartar y cuándo hacerlo para llegar a tu meta.</p></div></section><section class="card stack"><h2>Entra a Aparta Dúo</h2><p>Para ahorrar en pareja, entra con Google. Si te invitaron, usa el correo de la invitación y ten a la mano tu código.</p>'+(msg?'<p role="alert" class="notice">'+esc(msg)+'</p>':'')+(retry?btn('reload','Reintentar'):btn('login','Continuar con Google'))+btn('device','Usar solo en este dispositivo','','ghost')+'<small>El modo local guarda tus metas en este navegador. No se sincronizan y pueden perderse si borras los datos. Guarda un respaldo en Ajustes.</small></section></div>'
+ $('main').innerHTML=`<section class="intro"><div class="hero card">${art(false)}<h1>Tu plan de ahorro</h1><p>Elige una meta y descubre cuánto apartar cada mes.</p></div>
+ <div class="stack">${msg?'<p role="alert" class="notice">'+esc(msg)+'</p>':''}
+ <p>Con Google puedes guardar tu avance y ahorrar en pareja.</p>
+ ${retry?btn('reload','Reintentar'):btn('login','Continuar con Google')}
+ ${btn('device','Usar solo en este dispositivo','','ghost')}<small>En el modo local, tus metas se guardan solo en el navegador. Si borras sus datos, necesitarás un respaldo.</small>
+ </div></section>`
 }
 async function login(){
  if(busyLogin)return;busyLogin=true;
@@ -276,8 +319,8 @@ async function rpc(q){
   throw e
  }
 }
-function statusText(){return !ONLINE?'Demo local':writing?'Guardando…':!connected?'Reintentar':reading?'Actualizando…':'Actualizado'}
-function refreshStatus(){if($('sync'))$('sync').textContent=statusText()}
+function statusText(){return !ONLINE?'Demo local':writing?'Guardando…':!connected?'Reintentar':reading?'Actualizando…':'Sincronizado'}
+function refreshStatus(){if($('sync')){$('sync').textContent=statusText();$('sync').classList.toggle('retry',!connected)}}
 async function pull(force=false){
  if(onDevice||!session||reading||writing||(!force&&($('modal').open||document.hidden||document.activeElement?.id==='search'||world?.gate)))return;
  reading=true;refreshStatus();let i=epoch;
@@ -334,13 +377,13 @@ function switcher(){
  if(onDevice)return '<div class="between push"><b>Solo en este navegador</b>'+btn('reload','Volver al inicio','','ghost compact')+'</div>';
 
  return `<div class="switcher between"><div class="segment"><button class="${!isShared()?'on':''}" data-a="personal">${ic('lock',17)}Mis metas</button><button class="${isShared()?'on':''}" data-a="shared">${ic('duo',19)}En pareja</button></div>
- <div class="row"><button id="sync" class="link" data-a="${ONLINE?'refresh':'activate'}">${statusText()}</button>${btn('pair',!ONLINE?'Probar otra cuenta':world.paused?'Cuenta':world.linked?'Mi pareja':me==='a'?'Invitar':'Cuenta','duo','ghost compact')}</div></div>
+ <div class="row"><button id="sync" class="link" data-a="${ONLINE?'refresh':'activate'}">${statusText()}</button>${btn('pair',!ONLINE?'Probar otra cuenta':world.paused?'Cuenta':world.linked?'Mi pareja':world.waiting?'Ver invitación':me==='a'?'Invitar':'Cuenta','duo','ghost compact')}</div></div>
  ${ONLINE&&world.paused?'<p class="notice push">La colaboración está pausada. Las metas personales siguen disponibles.</p>':''}`
 }
 function baseView(){
- return `<div class="grid push"><div class="card hero">${art(false)}<div><h1>${isShared()?'En pareja':'Mis metas'}</h1><p class="push" style="max-width:55%">${isShared()?'Elijan cuánto aportará cada quien y vean su avance juntos.':onDevice?'Guarda un respaldo desde Ajustes para conservar tus datos.':'Tus metas personales quedan fuera del espacio compartido.'}</p></div><div class="inline">${btn('new',isShared()?'Crear meta compartida':'Crear mi meta','plus','soft')}</div></div><section class="card stack"><h2>${isShared()?'Su espacio compartido':'Tu espacio personal'}</h2>
- <p>${isShared()?world.linked?'Cada quien registra sus aportaciones. Los dos pueden consultar el historial.':'Invita a una persona con otra cuenta de Google para que pueda ver y usar estas metas.':'Elige una cantidad y una fecha para calcular cuánto necesitas apartar. También puedes recuperar un respaldo personal.'}</p>
- ${isShared()?btn('pair',world.linked?'Ver cuentas':'Vincular cuenta','duo','ghost'):btn('import','Importar respaldo','upload','ghost')}</section></div>`
+ const shared=isShared();
+ const text=shared?'Acuerden cuánto pondrá cada quien y vean juntos el avance.':'Elige cuánto quieres juntar y para cuándo. Te diremos cuánto apartar.';
+ return `<section class="firstgoal"><div class="card hero">${art(false)}<div><h1>${shared?'Ahorren juntos':'Tu primera meta'}</h1><p>${text}</p></div>${btn('new',shared?'Crear meta compartida':'Crear mi meta','plus','soft')}</div>${shared?'':btn('import','Ya tengo un respaldo','upload','link')}</section>`
 }
 function breakdown(g){
  let bar=sum(mine(g)),total=sum(g),pct=total?100*bar/total:fraction(g,me);
@@ -353,16 +396,20 @@ function inviteResult(code){
 }
 async function copyBox(id){let field=$(id);field.focus();field.select();try{await navigator.clipboard.writeText(field.value);return true}catch{try{return document.execCommand('copy')}catch{return false}}}
 function pair(){
+ if(world.linked||world.paused||me!=='a')return account();
+ if(world.waiting)return modal('Invitación pendiente','<p class="fit">Para '+esc(world.waiting)+'</p>'+btn('reopen','Ver invitación','duo')+btn('cancel','Cancelar invitación','','ghost danger'));
+ modal('Invitar a una persona','<p>Las dos cuentas verán el historial de «En pareja». Tus metas personales quedan fuera.</p><label>Correo de Google de la otra persona<input type="email" id="recipient" maxlength="150" placeholder="nombre@gmail.com" required></label>'+submit('Generar invitación'),()=>duoActions('invite'))
+}
+function account(){
  let block=world.paused?'<div class="info">Colaboración pausada. Cada quien conserva sus metas personales.</div>'+(me==='a'?btn('resume','Reanudar con la misma cuenta'):''):
  world.linked?'<div class="info">Vinculación activa con <b>'+esc(world.person[other()])+'</b>. Ambos ven las metas de En pareja, incluidas sus notas.</div>'+(me==='a'?btn('pause','Pausar acceso compartido','','ghost danger'):''):
- me==='a'?'<div class="info">'+(world.waiting?'Invitación pendiente para '+esc(world.waiting)+'. Un código nuevo invalida el anterior.':'Comparte todas las metas de En pareja con una sola cuenta. Tus metas individuales quedan fuera.')+'</div><label>Correo de la otra persona<input type="email" id="recipient" maxlength="150" placeholder="nombre@gmail.com" value="'+esc(world.recipient||world.waiting||'')+'" '+(world.recipient?'readonly':'')+'></label>'+btn('invite','Generar invitación','duo')+(world.waiting?btn('reopen','Ver invitación','','soft')+btn('cancel','Cancelar invitación','','ghost'):''):
- '<label>Nuevo código<input id="joinCode" maxlength="20"></label>'+btn('join','Volver a vincular');
- modal('Cuentas de Aparta','<div class="small muted fit">'+esc(world.mail||'Perfil de demostración')+'</div><label>Tu nombre visible<input id="alias" required maxlength="30" value="'+esc(world.person[me])+'"></label>'+submit('Guardar nombre','soft')+block+btn('logout','Cerrar sesión','','ghost'),()=>{let n=$('alias').value.trim();if(!n)throw Error('Escribe un nombre.');write({op:'alias',name:n},'Nombre actualizado')})
+ btn('pair',world.waiting?'Ver invitación':'Invitar a una persona','duo');
+ modal('Mi cuenta','<div class="small muted fit">'+esc(world.mail||'Perfil de demostración')+'</div><label>Tu nombre visible<input id="alias" required maxlength="30" value="'+esc(world.person[me])+'"></label>'+submit('Guardar nombre','soft')+block+btn('logout','Cerrar sesión','','ghost'),()=>{let n=$('alias').value.trim();if(!n)throw Error('Escribe un nombre.');write({op:'alias',name:n},'Nombre actualizado')})
 }
 function duoSettings(){
  if(onDevice)return modal('Metas en este navegador','<div class="info">Si borras los datos de este navegador puedes perder tus metas. Guarda un respaldo y, cuando quieras, impórtalo en tu cuenta desde Mis metas. El cambio a la nube es manual.</div>'+(!isDemo()?btn('backup','Respaldar mis metas','download'):'')+btn('import','Importar respaldo','upload','ghost')+btn('reload','Volver al inicio','','soft'));
 
- modal('Ajustes y respaldos',`${btn('pair','Gestionar cuentas','duo','soft')}
+ modal('Ajustes y respaldos',`${btn('account','Mi cuenta','duo','soft')}
  <div class="info">La app busca cambios cada 15 segundos cuando está abierta. Las fechas usan la hora de la Ciudad de México.</div>
  ${btn('logout','Cerrar sesión','','ghost')}
  ${!isDemo()?btn('backup',isShared()?'Exportar metas compartidas':'Respaldar mis metas','download','ghost'):''}
@@ -374,6 +421,7 @@ function duoActions(a){
  switch(a){
  case 'personal':return switchSpace('private');
  case 'shared':if(world.paused)return pair();return switchSpace('shared');
+ case 'account':return account();
  case 'pair':return pair();
  case 'refresh':return pull(true);
  case 'resume':return write({op:'resume'},'Colaboración reanudada');
@@ -411,7 +459,7 @@ function draw(){if(!world||world.gate)return;
 const g=current(),p=plan(g),d=isDemo();
 $('nav').innerHTML=Object.entries({home:'Resumen',plan:'Mi plan',log:'Historial'}).map(([a,n])=>`<button class="navbtn ${tab===a?'on':''}" ${tab===a?'aria-current="page"':''} data-a="${a}">${ic(a,20)}${n}</button>`).join('');
 $('tools').innerHTML=ico('mask',hiddenMoney?'blind':'eye',hiddenMoney?'Mostrar montos':'Ocultar montos')+ico('settings','gear','Ajustes y respaldos');
-if(d){$('main').innerHTML=switcher()+baseView();$('nav').innerHTML='';return}
+if(d){$('tools').innerHTML=ico('settings','gear','Ajustes y respaldos');$('main').innerHTML=switcher()+baseView();$('nav').innerHTML='';return}
 $('main').innerHTML=`${switcher()}<div class="between titleline"><button data-a="goals" class="goalbtn" aria-label="Cambiar meta, ${esc(g.name)}"><span class="ico">${ic(g.symbol,24)}</span><span class="goaltext" style="min-width:0">${d?'<span class="demoMobile" style="display:none">Ejemplo</span>':''}<span class="row"><h1 class="cut">${esc(g.name)}</h1>${ic('down',19)}</span></span></button><div class="row" style="flex:none">${d?'<span class="badge demo">Ejemplo</span>':''}${g.shared&&g.owner!==me?btn('new','Nueva meta','plus','ghost compact'):btn('edit','Editar meta','edit','ghost compact')}${g.shared&&g.owner!==me?'':ico('new','plus','Nueva meta')}</div></div>
 ${broken||memory?'<div class="notice spaced">'+(broken?'Hay datos que no se pudieron leer. Entra a Ajustes para recuperar tu archivo.':'Este navegador bloquea el guardado. Tus cambios solo duran esta sesión. Guarda una copia antes de cerrar.')+'</div>':''}
 ${tab==='home'?home(g,p):tab==='plan'?planView(g.shared&&view==='mine'?mine(g):g,g.shared&&view==='mine'?myPlan(g):p):historyView(g,p)}
@@ -490,28 +538,42 @@ function read(){
 let first=$('first').value,freq=$('freq').value,initial=cents($('initial').value.trim()||'0'),target=cents($('target').value),end=$('end').value,start=$('start').value;
 if(!target||!Number.isFinite(initial))throw Error('Usa montos válidos en pesos, con hasta dos decimales. La meta debe ser mayor que cero.');
 if(!validDate(first)||!validDate(end)||!validDate(start))throw Error('Elige fechas válidas.');
-if(freq==='q')first=semi(first);
+if(freq==='q'){first=semi(first);if(first>end)throw Error('Elige una fecha límite que incluya el día 15 o el último día del mes.')}
 if(start>today||first<start||end<first||(!edit&&end<today))throw Error('La primera aportación debe quedar entre el inicio y la fecha límite.');
 if(g.tx.some(t=>t.d<start))throw Error('El inicio debe ser anterior o igual al primer movimiento.');
 let ng={...g,shared:isShared(),owner:edit?g.owner:me,part:isShared()?Number($('part').value):100,name:$('name').value.trim()||'Mi ahorro',symbol,target,initial,start,first,end,freq};validate({version:1,goals:[ng],active:ng.id});return ng
 }
-function preview(){if(isShared())$('split').textContent='Tú '+$('part').value+'% · '+world.person[other()]+' '+(100-Number($('part').value))+'%';try{let x=read(),p=myPlan(x),n=p.next;$('preview').innerHTML=p.left?`<b>${p.late?'Pendiente':'Tu siguiente aportación'} · ${money(n.due)}</b><br>${date(n.d,true,true)} · ${p.future.length} ${p.future.length===1?'fecha':'fechas'}${x.freq==='q'?'<br>Los días 15 y último de cada mes.':''}`:'Tu parte ya está cubierta.'}catch(e){$('preview').textContent=!$('target').value?'Escribe tu meta para calcular las aportaciones.':e.message}}
+function preview(){
+ if(isShared())$('split').textContent='Reparto · Tú '+$('part').value+'% y '+world.person[other()]+' '+(100-Number($('part').value))+'%';
+ try{
+  let x=read(),p=myPlan(x),n=p.next;
+  $('preview').innerHTML=p.left?`<b>${p.late?'Pendiente':isShared()?'Tu próximo aporte':'Próximo aporte'} · ${money(n.due)}</b><br>${date(n.d,true,true)} · ${p.future.length} ${p.future.length===1?'fecha':'fechas'}`:'Tu parte está cubierta.'
+ }catch(e){$('preview').textContent=!$('target').value?'Escribe el monto para ver tu plan.':e.message}
+}
 modal(edit?'Editar meta':isShared()?'Nueva meta en pareja':'Nueva meta personal',`
-<div class="info">${isShared()?'Ambos podrán ver la meta, las notas y el historial. El saldo inicial contará como tuyo.':onDevice?'Se guardará en este navegador.':'Esta meta no se muestra en el espacio compartido. Quien administra Firebase puede consultar los datos en la consola.'}</div>
-<label>Nombre de tu meta<input id="name" maxlength="50" placeholder="Ej. Fondo de emergencia" value="${esc(g.name)}" required></label>
+<label>Nombre de la meta<input id="name" maxlength="50" placeholder="${isShared()?'Ej. Viaje a la playa':'Ej. Fondo de emergencia'}" value="${esc(g.name)}" required></label>
+${cash('target',isShared()?'¿Cuánto quieren juntar?':'¿Cuánto quieres juntar?',g.target,'Ej. 12,000')}
+${field('end','Fecha límite',g.end,edit?g.start:today)}
+${frequency(g.freq)}
+${isShared()?`<details><summary id="split">Reparto</summary><div class="stack"><label>Tu porcentaje<input type="number" inputmode="numeric" id="part" required min="0" max="100" step="1" value="${edit?g.part:50}"></label><div class="inline">${[40,50,60].map(x=>'<button type="button" class="chip" data-part="'+x+'">'+x+' / '+(100-x)+'</button>').join('')}</div></div></details>`:''}
+<details ${edit?'open':''}><summary>Más opciones · Saldo y fechas</summary><div class="stack">
+${cash('initial',edit?'Saldo inicial, sin movimientos':isShared()?'¿Cuánto has puesto tú?':'¿Cuánto llevas ahorrado?',g.initial,'0.00',false)}
+${field('start','Fecha del saldo inicial',g.start,'1900-01-01',today)}
+${field('first','Primera aportación',g.first,g.start)}
 <div><div class="small"><b>Ícono</b></div><div class="choices">${Object.entries(symbols).map(([a,t])=>'<button type="button" data-symbol="'+a+'" class="'+(symbol===a?'on':'')+'" aria-label="'+t+'" aria-pressed="'+(symbol===a)+'">'+ic(a)+'</button>').join('')}</div></div>
-${cash('target','¿Cuánto quieres juntar?',g.target,'Ej. 60,000')}${cash('initial',edit?'Saldo inicial, sin contar movimientos':'¿Cuánto tienes ahorrado?',g.initial,'0.00',false)}
-${isShared()?'<label>Tu porcentaje de la meta<input type="number" id="part" required min="0" max="100" step="1" value="'+(edit?g.part:50)+'"></label><div class="inline">'+[30,40,50,60,70].map(x=>'<button type="button" class="chip" data-part="'+x+'">'+x+' / '+(100-x)+'</button>').join('')+'</div><div class="small green" id="split"></div>':''}
-${field('end','Fecha límite',g.end,edit?g.start:today)}${frequency(g.freq)}
-${field('first','Primera aportación',g.first,g.start)}<div id="preview" class="info" aria-live="polite"></div>
-<details ${edit?'open':''}><summary>Inicio del seguimiento</summary>${field('start','Fecha del saldo inicial',g.start,'1900-01-01',today)}<p class="muted small">Si quieres registrar aportaciones anteriores, elige una fecha de inicio más antigua. En un plan mensual se usa el mismo día o el último disponible.</p></details>
-${submit(edit?'Guardar cambios':'Crear mi plan')}${edit?btn('remove','Eliminar meta','','danger ghost'):''}`,()=>{
+</div></details>
+<div id="preview" class="info" aria-live="polite"></div>
+${submit(edit?'Guardar cambios':'Crear mi plan')}
+<div class="formTip">${isShared()?'Ambos verán la meta, los movimientos y las notas.':onDevice?'Se guarda en este navegador.':'Esta meta queda fuera de «En pareja». El administrador de Firebase puede consultar los registros en la consola.'}</div>
+${edit?btn('remove','Eliminar meta','','danger ghost'):''}`,()=>{
 if(!$('name').value.trim())throw Error('Dale un nombre a tu meta.');
 let x=read(),next={...db,goals:edit?db.goals.map(y=>y.id===x.id?x:y):[...db.goals,x],active:x.id};
 tab='home';finish(next,edit?'Meta actualizada':'Tu plan está listo');window.scrollTo(0,0)
 });
+$('form').classList.add('goalsEditor');
+$('form').addEventListener('invalid',e=>{let section=e.target.closest('details');if(section)section.open=true},true);
 $('form').oninput=e=>{if(e.target.id==='start'){$('first').min=$('start').value;$('end').min=$('start').value}if(e.target.id==='end'&&!edit&&$('first').value>$('end').value)$('first').value=$('end').value;preview()};
-$('form').onchange=e=>{if(e.target.id==='first')firstTouched=true;if(e.target.id==='freq'&&!firstTouched){let f=$('freq').value;let d=f==='q'?semi(today):f==='m'?month(today,1):shift(today,f==='w'?7:14);$('first').value=d>$('end').value?$('end').value:d}if(['freq','first','end'].includes(e.target.id)&&$('freq').value==='q'&&$('first').value){let d=semi($('first').value);if(d>$('end').value&&e.target.id!=='first'){let t=$('end').value;d=dt(t).getDate()>=15?month(t,0,15):month(t,-1,31);if(d<$('start').value)d=semi($('start').value)}$('first').value=d}preview()};
+$('form').onchange=e=>{if(e.target.id==='first')firstTouched=true;if(['freq','end'].includes(e.target.id)&&!firstTouched){let f=$('freq').value;let d=f==='q'?semi(today):f==='m'?month(today,1):shift(today,f==='w'?7:14);$('first').value=d>$('end').value?$('end').value:d}if(['freq','first','end'].includes(e.target.id)&&$('freq').value==='q'&&$('first').value){let d=semi($('first').value);if(d>$('end').value&&e.target.id!=='first'){let t=$('end').value;d=dt(t).getDate()>=15?month(t,0,15):month(t,-1,31);if(d<$('start').value)d=semi($('start').value)}$('first').value=d}preview()};
 document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{$('part').value=b.dataset.part;preview()});document.querySelectorAll('[data-symbol]').forEach(b=>b.onclick=()=>{symbol=b.dataset.symbol;document.querySelectorAll('[data-symbol]').forEach(k=>{k.classList.toggle('on',k===b);k.setAttribute('aria-pressed',k===b)})});preview()
 }
 function movement(sign=1,id=''){
