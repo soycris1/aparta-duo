@@ -182,8 +182,9 @@ const other=()=>me==='a'?'b':'a',nickname=k=>k===me?'Tú':world.person[k],isShar
 let db={version:1,goals:[],active:''},tmp=demo(),memory=false,broken=false,raw=null,tab='home',hiddenMoney=false,showN=20,filterType='all',search='',undo=null,timer;
 const current=()=>db.goals.find(g=>g.id===db.active)||tmp,isDemo=()=>!db.goals.length,fmt=n=>hiddenMoney?'••••':money(n);
 function setWorld(w,active){
- if(w.gate){world=w;db={version:1,goals:[],active:''};gate();return}
- if(world?.mail&&world.mail!==w.mail){chosen={private:'',shared:''};space='private';tab='home';search='';undo=null}if(!world||world.gate)space=w.sharedGoals.length?'shared':'private';
+ if(!w.gate&&joinKey)clearLink();
+ if(w.gate){if(world?.gate&&world.pending&&!w.pending)w.closedRequest=true;world=w;db={version:1,goals:[],active:''};gate();return}
+ if(world?.mail&&world.mail!==w.mail){chosen={private:'',shared:''};space='private';tab='home';search='';undo=null}if(!world||world.gate)space=(w.sharedGoals.length||(w.linked&&(world?.gate||w.me==='b')&&!w.privateGoals.length))?'shared':'private';
  if(w.today)today=w.today;if(w.paused)space='private';
  me=w.me;world=w;connected=true;
  let goals=isShared()?w.sharedGoals:w.privateGoals;
@@ -194,15 +195,19 @@ function setWorld(w,active){
 function save(nd){chosen[space]=nd.active;db=nd}
 const publicURL='https://soycris1.github.io/aparta-duo/';
 let auth,rt,authApi,rtApi,provider,session=null,busyLogin=false;
+const isLink=c=>typeof c==='string'&&/^[A-Fa-f0-9]{64}$/.test(c);
+let joinKey=location.hash.slice(1).match(/^invitar=([a-fA-F0-9]{64})$/)?.[1]||'';
+function clearLink(){joinKey='';if(location.hash.startsWith('#invitar='))history.replaceState(null,'',location.pathname+location.search)}
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#invitar='))location.reload()});
 const dayMX=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function welcome(msg='',retry=false){
  if(onDevice)return;
  $('tools').innerHTML=$('nav').innerHTML='';
- $('main').innerHTML=`<section class="intro"><div class="hero card">${art(false)}<h1>Tu plan de ahorro</h1><p>Elige una meta y descubre cuánto apartar cada mes.</p></div>
+ $('main').innerHTML=`<section class="intro"><div class="hero card">${art(false)}<h1>${joinKey?'Te invitaron a Aparta':'Tu plan de ahorro'}</h1><p>${joinKey?'Entra con Google para solicitar acceso.':'Elige una meta y descubre cuánto apartar cada mes.'}</p></div>
  <div class="stack">${msg?'<p role="alert" class="notice">'+esc(msg)+'</p>':''}
- <p>Con Google puedes guardar tu avance y ahorrar en pareja.</p>
+ ${joinKey?'':'<p>Con Google puedes guardar tu avance y ahorrar en pareja.</p>'}
  ${retry?btn('reload','Reintentar'):btn('login','Continuar con Google')}
- ${btn('device','Usar solo en este dispositivo','','ghost')}<small>En el modo local, tus metas se guardan solo en el navegador. Si borras sus datos, necesitarás un respaldo.</small>
+ ${joinKey?btn('leaveLink','Salir de la invitación','','ghost'):btn('device','Usar solo en este dispositivo','','ghost')}<small>${joinKey?'El enlace vence en 24 horas. Ábrelo en Safari o Chrome.':'En este modo tus metas se guardan en el navegador. Haz un respaldo antes de borrar sus datos.'}</small>
  </div></section>`
 }
 async function login(){
@@ -231,7 +236,7 @@ async function loadFirebase(version){
  return Promise.all(['app','auth','database'].map(name=>import(sdk+name+'.js')));
 }
 async function boot(){
- $('main').innerHTML='<div class="card stack welcome"><h2>Abriendo Aparta…</h2><p>Conectando con Google.</p>'+btn('device','Usar solo en este dispositivo','','ghost')+'</div>';
+ $('main').innerHTML='<div class="card stack welcome"><h2>Abriendo Aparta…</h2><p>Conectando con Google.</p>'+(joinKey?'':btn('device','Usar solo en este dispositivo','','ghost'))+'</div>';
  try{
   const [appApi,aa,da]=await loadFirebase('13.5.1').catch(()=>loadFirebase('12.4.0'));
   if(onDevice)return;
@@ -266,16 +271,20 @@ function portion(goals,role){
 }
 async function readCloud(u,q){
  let member;
- try{member=await getValue('member')}catch(e){if(!denied(e))throw e;return {mail:u.email,gate:true}}
+ try{member=await getValue('member')}catch(e){if(!denied(e))throw e;
+  let pending=false;
+  try{pending=(await getValue('invite/request'))?.uid===u.uid}catch(err){if(!denied(err))throw err}
+  return {mail:u.email,gate:true,pending}
+ }
  const actor=member?.uid===u.uid?'b':'a';
  const [paused,names,priv,inv]=await Promise.all([getValue('paused'),getValue('names'),getValue('private/'+u.uid),actor==='a'&&!member?getValue('invite'):null]);
  const shared=paused?null:await getValue('shared'),invite=inv?.expires>Date.now()?inv:null;
- const pv=priv?.rev||0,sv=[shared?.a?.rev||0,shared?.b?.rev||0].join(':'),pairVersion=JSON.stringify([member?.uid,invite?.code,paused,names]),day=dayMX();
+ const pv=priv?.rev||0,sv=[shared?.a?.rev||0,shared?.b?.rev||0].join(':'),pairVersion=JSON.stringify([member?.uid,invite?.code,invite?.request?.uid,invite?.expires,paused,names]),day=dayMX();
  if(q.me===actor&&q.pv===pv&&q.sv===sv&&q.pairVersion===pairVersion&&q.today===day)return {same:true};
  today=day;
  const privateGoals=JSON.parse(priv?.body||'[]'),sharedGoals=combine(shared);
  for(const goals of [privateGoals,sharedGoals])validate({goals,version:1,active:goals[0]?.id||''});
- return {me:actor,mail:u.email,linked:!!member&&!paused,paused:!!paused,recipient:actor==='a'?member?.email||'':'',waiting:invite?.to||'',pending:invite?.code||'',today:day,person:{a:names?.a||'Titular',b:names?.b||'Pareja'},privateGoals,sharedGoals,pv,sv,pairVersion}
+ return {me:actor,mail:u.email,linked:!!member&&!paused,paused:!!paused,recipient:actor==='a'?member?.email||'':'',request:invite?.request||null,expires:invite?.expires,waiting:invite?.to||isLink(invite?.code),pending:invite?.code||'',today:day,person:{a:names?.a||'Titular',b:names?.b||'Pareja'},privateGoals,sharedGoals,pv,sv,pairVersion}
 }
 async function rpc(q){
  const u=session;if(!u||u!==auth.currentUser||(q.expected&&u.email!==q.expected))throw Error('Vuelve a entrar con tu cuenta.');
@@ -284,7 +293,10 @@ async function rpc(q){
  try{
   if(q.op==='read')return await readCloud(u,q);
   const put=async(path,val)=>{if(u!==session)throw Error('Cambió tu cuenta.');await rtApi.set(dbRef(path),val);sent=true};
-  if(q.op==='join'){
+  if(q.op==='request'){
+   if(!isLink(joinKey)||!u.emailVerified)throw Error('Abre el enlace con una cuenta verificada de Google.');
+   await put('invite/request',{uid:u.uid,email:u.email,code:joinKey})
+  }else if(q.op==='join'){
    if(!/^[A-F0-9]{12}$/.test(q.code))throw Error('Revisa los 12 caracteres del código.');
    await put('member',{uid:u.uid,email:u.email,code:q.code})
   }else{
@@ -292,6 +304,16 @@ async function rpc(q){
    if(w.gate||w.pairVersion!==q.pairVersion||w.me!==me)throw Error('CAMBIO');
    switch(q.op){
     case 'invite':{
+     if(w.linked||w.paused||w.waiting||me!=='a')throw Error('CAMBIO');
+     code=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+     await put('invite',{code,expires:Date.now()+86400000});break
+    }
+    case 'accept':{
+     if(!w.request||w.request.uid!==q.uid||w.request.email!==q.email||!isLink(w.pending)||w.pending!==w.request.code||me!=='a')throw Error('CAMBIO');
+     await put('member',{uid:w.request.uid,email:w.request.email,code:w.pending});break
+    }
+    case 'legacyInvite':{
+     if(w.linked||w.paused||w.waiting||me!=='a')throw Error('CAMBIO');
      const to=q.to.toLowerCase();if(to===u.email.toLowerCase())throw Error('Usa el correo de la otra persona.');
      code=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
      await put('invite',{to,code,expires:Date.now()+86400000});break
@@ -314,7 +336,10 @@ async function rpc(q){
   const w=await readCloud(u,{});if(u!==session)throw Error('Cambió tu cuenta.');return {...w,code}
  }catch(e){
   if(sent)throw Error('Se guardó el cambio. Actualiza la página para ver el resultado.');
-  if(denied(e))throw Error(q.op==='join'?'El correo o código no coincide, caducó o ya fue utilizado.':q.op==='save'?'CAMBIO':'No hay acceso. Vuelve a entrar con tu cuenta de Google.');
+  if(denied(e)&&q.op==='invite')throw Error('LINK_DISABLED');
+   if(denied(e)&&q.op==='request')throw Error('Este enlace venció, se canceló o ya se usó. Pide uno nuevo a quien te invitó.');
+   if(denied(e)&&q.op==='accept')throw Error('La solicitud ya no está disponible. Cierra esta ventana y actualiza.');
+   if(denied(e))throw Error(q.op==='join'?'El correo o código no coincide, caducó o ya fue utilizado.':q.op==='save'?'CAMBIO':'No hay acceso. Vuelve a entrar con tu cuenta de Google.');
   if(/offline|network|disconnect|unavailable/i.test(e.message))throw Error('No hay conexión con Firebase. Revisa tu conexión y vuelve a intentar.');
   throw e
  }
@@ -322,18 +347,30 @@ async function rpc(q){
 function statusText(){return !ONLINE?'Demo local':writing?'Guardando…':!connected?'Reintentar':reading?'Actualizando…':'Sincronizado'}
 function refreshStatus(){if($('sync')){$('sync').textContent=statusText();$('sync').classList.toggle('retry',!connected)}}
 async function pull(force=false){
- if(onDevice||!session||reading||writing||(!force&&($('modal').open||document.hidden||document.activeElement?.id==='search'||world?.gate)))return;
+ if(onDevice||!session||reading||writing||(!force&&(($('modal').open&&!$('manualLink'))||document.hidden||document.activeElement?.id==='search'||(world?.gate&&!world.pending))))return;
  reading=true;refreshStatus();let i=epoch;
  try{
   const w=await rpc({op:'read',...(!force&&world?{pv:world.pv??-1,sv:world.sv??-1,me,pairVersion:world.pairVersion??-1,today}:{})});
-  if(i!==epoch||writing||$('modal').open)return;connected=true;
-  if(!w.same){undo=null;$('toast').hidden=true;setWorld(w)}
+  if(i!==epoch||writing)return;
+  if($('modal').open){if(!$('manualLink')||w.same||(!w.request&&w.pending===world?.pending))return;closeModal()}
+  connected=true;
+  if(world?.gate&&w.gate&&w.pending===world.pending&&!force)return;
+  if(!w.same){const newRequest=w.request&&!world?.request;undo=null;$('toast').hidden=true;setWorld(w);if(newRequest&&!$('modal').open)toast('Tienes una solicitud. Toca Revisar solicitud.')}
  }catch(e){if(i!==epoch)return;connected=false;if(!world){$('main').innerHTML='<div class="card stack push"><h2>Conexión pendiente</h2><p>'+esc(e.message)+'</p>'+btn('refresh','Reintentar')+btn('logout','Cambiar de cuenta','','ghost')+'</div>'}else if(force)fail(e.message)}
  finally{reading=false;refreshStatus()}
 }
 function gate(){
  $('tools').innerHTML='';$('nav').innerHTML='';
- $('main').innerHTML='<section class="card stack welcome"><span class="ico iconbg">'+ic('duo')+'</span><h1>Únete a Aparta</h1><p>Entraste con <b class="fit">'+esc(world.mail)+'</b>. Si eres titular, cambia a tu cuenta principal. Si te invitaron, usa el código que recibiste.</p><label>Código de invitación<input id="joinCode" placeholder="12 caracteres" maxlength="20" autocomplete="off"></label>'+btn('join','Aceptar invitación')+'<small>Ambos verán todo el historial de las metas compartidas. Las metas personales están separadas en la app. Quien administra Firebase puede consultar los datos en su consola.</small>'+btn('logout','Cambiar de cuenta','','ghost')+'</section>'
+ const who='<p class="fit">Entraste con <b>'+esc(world.mail)+'</b>.</p>';
+ let body;
+ if(world.pending){
+  body='<h1>Solicitud enviada</h1><p>Cuando te acepten, aquí aparecerán las metas en pareja.</p>'+who+btn('refresh','Actualizar')
+ }else if(joinKey){
+  body='<h1>¿Quieres unirte?</h1>'+who+'<p>Quien te invitó verá tu correo de Google para reconocerte. Si te acepta, ambos verán las metas e historial de «En pareja».</p>'+btn('request','Solicitar acceso')+'<small>Tus metas personales quedan separadas en la app. Quien administra Firebase puede consultar los datos desde la consola.</small>'
+ }else{
+  body=(world.closedRequest?'<h1>La solicitud se cerró</h1><p>Si aún quieres unirte, pide otro enlace.</p>':'<h1>Abre tu invitación</h1>')+who+'<p>Abre el enlace que te compartieron. Si creaste este espacio, entra con tu cuenta principal.</p><details><summary>Tengo un código anterior</summary><label>Código de invitación<input id="joinCode" placeholder="12 caracteres" maxlength="20" autocomplete="off"></label><p>Al aceptar, ambos verán el historial de «En pareja».</p>'+btn('join','Aceptar invitación')+'</details>'
+ }
+ $('main').innerHTML='<section class="card stack welcome"><span class="ico iconbg">'+ic('duo')+'</span>'+body+btn('logout','Cambiar de cuenta','','ghost')+(joinKey?btn('leaveLink','Salir de la invitación','','link'):'')+'</section>'
 }
 async function write(q,msg,active,prev=null){
  if(writing)return;
@@ -343,10 +380,12 @@ async function write(q,msg,active,prev=null){
   const original=session;
   if(onDevice){if(q.op!=='save'||q.shared)throw Error('Inicia sesión para compartir.');next=deviceView(q.goals)}else next=await rpc({...q,pairVersion:world.pairVersion??0,expected:world.mail});
   if(original!==session)return;
-  closeModal();setWorld(next,active);toast(msg,prev);
+  if(q.op==='request'){clearLink();if(next.gate)next.pending=true}
+   closeModal();setWorld(next,active);if(!next.code&&q.op!=='request')toast(msg,prev);
   if(next.code)inviteResult(next.code);
  }catch(e){
   const err=e.message||'Falló la conexión. Comprueba el historial antes de repetir.';
+  if(err==='LINK_DISABLED')return oldInvite();
   if(err.includes('CAMBIO')){closeModal();undo=null;try{setWorld(await rpc({op:'read'}));toast('Hubo otro cambio. Se actualizó la vista. Repite tu último cambio.')}catch{connected=false;toast('No se guardó. Reconecta y revisa el historial.')}}
   else{connected=false;fail(err)}
  }finally{writing=false;document.body.classList.remove('saving');refreshStatus()}
@@ -377,7 +416,7 @@ function switcher(){
  if(onDevice)return '<div class="between push"><b>Solo en este navegador</b>'+btn('reload','Volver al inicio','','ghost compact')+'</div>';
 
  return `<div class="switcher between"><div class="segment"><button class="${!isShared()?'on':''}" data-a="personal">${ic('lock',17)}Mis metas</button><button class="${isShared()?'on':''}" data-a="shared">${ic('duo',19)}En pareja</button></div>
- <div class="row"><button id="sync" class="link" data-a="${ONLINE?'refresh':'activate'}">${statusText()}</button>${btn('pair',!ONLINE?'Probar otra cuenta':world.paused?'Cuenta':world.linked?'Mi pareja':world.waiting?'Ver invitación':me==='a'?'Invitar':'Cuenta','duo','ghost compact')}</div></div>
+ <div class="row"><button id="sync" class="link" data-a="${ONLINE?'refresh':'activate'}">${statusText()}</button>${btn('pair',!ONLINE?'Probar otra cuenta':world.paused?'Cuenta':world.linked?'Mi pareja':world.request?'Revisar solicitud':world.waiting?'Ver invitación':me==='a'?'Invitar':'Cuenta','duo','ghost compact')}</div></div>
  ${ONLINE&&world.paused?'<p class="notice push">La colaboración está pausada. Las metas personales siguen disponibles.</p>':''}`
 }
 function baseView(){
@@ -390,20 +429,36 @@ function breakdown(g){
  return `<section class="card team"><div class="between"><h2>Ahorro en pareja</h2><button class="link" data-a="pair">Cuentas</button></div><div class="teamtrack"><i style="width:${pct}%"></i></div>
  <div class="two">${[me,other()].map(k=>{const p=myPlan(g,k);return `<div class="kpi"><div class="row" style="max-width:100%"><i class="dot ${k===me?'':'peachDot'}"></i><b class="cut">${esc(nickname(k))}</b></div><strong class="number" style="font-size:1.45rem;overflow-wrap:anywhere">${fmt(p.total)}</strong><small>Parte acordada · ${fraction(g,k)}%</small><small class="green">${p.left?fmt(p.next.due)+' el '+date(p.next.d,true):'Parte cubierta'}</small></div>`}).join('')}</div></section>`
 }
-function inviteResult(code){
+function inviteResult(code){ 
+ if(isLink(code)){
+  if(world.request)return pair();
+  const url=publicURL+'#invitar='+code;
+  const until=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(world.expires));
+  return modal('Comparte tu enlace','<p>Envíalo por privado. Cuando te pidan acceso, vuelve a Aparta y toca <b>Revisar solicitud</b>.</p>'+
+   (navigator.share?btn('sendLink','Compartir enlace','duo'):'')+
+   btn('copyInvite','Copiar enlace','',navigator.share?'soft':'primary')+
+   '<small id="copyFeedback" role="status" aria-live="polite">Un solo uso. Vence el '+esc(until)+'.</small><details id="manualLink"><summary>Ver enlace</summary><textarea id="inviteText" rows="4" readonly aria-label="Enlace de invitación" style="width:100%;font:inherit;padding:8px;border:1px solid #abcac1;border-radius:12px">'+esc(url)+'</textarea></details>'+btn('close','Listo','','ghost')+btn('cancel','Cancelar invitación','','ghost danger'))
+ }
  const text='Te invito a Aparta Dúo. Entra con la cuenta de Google que me diste en '+publicURL+' y usa el código '+code+'.';
  modal('Invitación para dos','<p>Envía este mensaje por privado a <b class="fit">'+esc(world.waiting)+'</b>.</p><textarea id="inviteText" rows="5" readonly aria-label="Mensaje de invitación" style="width:100%;font:inherit;padding:12px;border:1px solid #abcac1;border-radius:12px">'+esc(text)+'</textarea>'+btn('copyInvite','Copiar enlace y código','duo')+'<small id="copyFeedback" role="status"></small><small>El código es de un solo uso y vence 24 horas después de crearlo. Aparta no envía correos.</small>'+btn('close','Listo','','ghost'))
 }
 async function copyBox(id){let field=$(id);field.focus();field.select();try{await navigator.clipboard.writeText(field.value);return true}catch{try{return document.execCommand('copy')}catch{return false}}}
 function pair(){
- if(world.linked||world.paused||me!=='a')return account();
+ if(world.linked||world.paused||me!=='a')return account(); 
+ if(world.request){
+  return modal('Revisar solicitud','<p class="fit"><b>'+esc(world.request.email)+'</b> quiere unirse.</p><p>Si reconoces esta cuenta, acepta para compartir todo el historial de «En pareja» y registrar aportaciones juntos. Tus metas personales quedan fuera.</p>'+btn('accept','Aceptar y vincular','check')+btn('cancel','Rechazar y cancelar enlace','','ghost danger'))
+ }
+ if(isLink(world.pending))return inviteResult(world.pending);
  if(world.waiting)return modal('Invitación pendiente','<p class="fit">Para '+esc(world.waiting)+'</p>'+btn('reopen','Ver invitación','duo')+btn('cancel','Cancelar invitación','','ghost danger'));
- modal('Invitar a una persona','<p>Las dos cuentas verán el historial de «En pareja». Tus metas personales quedan fuera.</p><label>Correo de Google de la otra persona<input type="email" id="recipient" maxlength="150" placeholder="nombre@gmail.com" required></label>'+submit('Generar invitación'),()=>duoActions('invite'))
+ modal('Invita a tu pareja','<p>Comparte un enlace y aprueba la cuenta de quien se una. Solo compartirás las metas y el historial de «En pareja».</p>'+btn('invite','Crear enlace','duo')+'<small>Vence en 24 horas y sirve para una sola vinculación.</small>')
+}
+function oldInvite(){
+ modal('Enlace aún no disponible','<p>Firebase aún no permite crear enlaces. Puedes volver a intentarlo después o usar una invitación por correo.</p><label>Correo de Google de la otra persona<input type="email" id="recipient" maxlength="150" placeholder="nombre@gmail.com" required></label>'+submit('Generar invitación'),()=>duoActions('legacyInvite'))
 }
 function account(){
  let block=world.paused?'<div class="info">Colaboración pausada. Cada quien conserva sus metas personales.</div>'+(me==='a'?btn('resume','Reanudar con la misma cuenta'):''):
  world.linked?'<div class="info">Vinculación activa con <b>'+esc(world.person[other()])+'</b>. Ambos ven las metas de En pareja, incluidas sus notas.</div>'+(me==='a'?btn('pause','Pausar acceso compartido','','ghost danger'):''):
- btn('pair',world.waiting?'Ver invitación':'Invitar a una persona','duo');
+ btn('pair',world.request?'Revisar solicitud':world.waiting?'Ver invitación':'Invitar a una persona','duo');
  modal('Mi cuenta','<div class="small muted fit">'+esc(world.mail||'Perfil de demostración')+'</div><label>Tu nombre visible<input id="alias" required maxlength="30" value="'+esc(world.person[me])+'"></label>'+submit('Guardar nombre','soft')+block+btn('logout','Cerrar sesión','','ghost'),()=>{let n=$('alias').value.trim();if(!n)throw Error('Escribe un nombre.');write({op:'alias',name:n},'Nombre actualizado')})
 }
 function duoSettings(){
@@ -426,10 +481,23 @@ function duoActions(a){
  case 'refresh':return pull(true);
  case 'resume':return write({op:'resume'},'Colaboración reanudada');
  case 'reopen':return inviteResult(world.pending);
- case 'copyInvite':return copyBox('inviteText').then(ok=>{$('copyFeedback').textContent=ok?'Invitación copiada. Pégala en tu chat privado.':'Selecciona y copia el texto de arriba.'});
+ case 'sendLink':{
+  if(!navigator.share||!isLink(world.pending))return;
+  if(world.expires<=Date.now())return fail('El enlace venció. Cierra esta ventana y actualiza.');
+  return navigator.share({title:'Aparta Dúo',text:'Te invito a ahorrar en pareja. Entra con Google y solicita acceso.',url:publicURL+'#invitar='+world.pending}).catch(e=>{if(e.name!=='AbortError'&&$('copyFeedback'))$('copyFeedback').textContent='Toca Copiar enlace para enviarlo por chat.'})
+ }
+ case 'copyInvite':{
+  if(world.expires<=Date.now())return fail('La invitación venció. Cierra esta ventana y actualiza.');
+  const el=$('copyFeedback'),box=$('manualLink');
+  if(box)box.open=true;
+  return copyBox('inviteText').then(ok=>{if(ok&&box)box.open=false;el.textContent=ok?'Listo. Pégalo en tu chat privado.':'Selecciona el texto y cópialo manualmente.'})
+ }
+ case 'request':return write({op:'request'},'Solicitud enviada');
+ case 'accept':return write({op:'accept',uid:world.request.uid,email:world.request.email},'Cuentas vinculadas','@shared');
  case 'join':return write({op:'join',code:$('joinCode').value.trim().toUpperCase().replace(/[- ]/g,'')},'Cuentas vinculadas','@shared');
- case 'invite':if(!$('recipient').value||!$('recipient').checkValidity())throw Error('Revisa el correo de la otra persona.');return write({op:'invite',to:$('recipient').value.trim()},'Código listo');
- case 'cancel':return write({op:'cancel'},'Invitación cancelada');
+ case 'invite':return write({op:'invite'},'Enlace listo');
+ case 'legacyInvite':if(!$('recipient').value||!$('recipient').checkValidity())throw Error('Revisa el correo de la otra persona.');return write({op:'legacyInvite',to:$('recipient').value.trim()},'Código listo');
+ case 'cancel':return confirmAction('¿Cancelar invitación?',world.request?'La solicitud se rechazará y el enlace dejará de funcionar.':'La invitación dejará de funcionar. Podrás crear otra.','Sí, cancelar',()=>write({op:'cancel'},'Invitación cancelada'));
  case 'pause':return confirmAction('Pausar colaboración','La otra cuenta conservará sus metas personales, pero perderá acceso a las compartidas. Solo podrás volver a vincular esa misma cuenta.','Pausar',()=>write({op:'pause'},'Acceso pausado'));
  case 'copy':return copyBox('code').then(x=>$('code').insertAdjacentHTML('afterend','<small>'+(x?'Copiado':'Copia el código seleccionado.')+'</small>'));
  case 'myplan':case 'bothplan':view=a==='myplan'?'mine':'both';pastMode=false;draw();return;
@@ -643,10 +711,10 @@ let fresh=data.goals.map(g=>({...g,shared:false,owner:me,part:100,id:uid(),tx:g.
 confirmAction('Importar metas personales','Se agregarán '+fresh.length+' metas. Si ya las importaste, se duplicarán.','Agregar metas',()=>{tab='home';finish({version:1,goals:db.goals.concat(fresh),active:fresh[0].id},'Metas importadas')})
 }catch(err){fail(err instanceof SyntaxError?'Selecciona un respaldo JSON de Aparta.':err.message)}};
 function action(key){if(writing)return;
-if(key==='device')return openDevice();if(key==='login')return login();
+if(key==='leaveLink'){clearLink();return session?gate():welcome()}if(key==='device')return openDevice();if(key==='login')return login();
 if(key==='reload')return location.reload();
 if(onDevice&&['pair','shared','join','invite','refresh'].includes(key))return duoSettings();if(key==='logout')return authApi.signOut(auth).catch(()=>fail('No se pudo cerrar la sesión.'));
-if(!world||world.gate){if(['refresh','join'].includes(key))return duoActions(key);return}
+if(!world||world.gate){if(['refresh','join','request'].includes(key))return duoActions(key);return}
 let [a,id]=key.split(':'),g=current(),demoMode=isDemo();
 if(['home','plan','log'].includes(a)){pastMode=false;return go(a)}
 if(demoMode&&['deposit','edit','withdraw','tx','delete','remove'].includes(a))return goalForm();
