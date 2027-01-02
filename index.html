@@ -152,6 +152,21 @@ nav:empty{display:none}
 .faces .portrait+.portrait{margin-left:-8px}
 @media(max-width:430px){.tools.row{gap:2px}.jointIdentity{margin:2px 0 9px;font-size:1rem}.groupTitle h1{font-size:1.09rem}.portrait.large{width:60px;height:60px}}
 @media(max-width:355px){.brand em{display:none}.head .tools .ico{width:34px}}
+
+.jointIdentity{background:#e2f3ec;color:#0a463a;border-radius:16px;padding:10px 14px;width:100%;margin:8px 0 14px}
+.jointIdentity .faces .portrait{border-color:#fff}
+.jointIdentity .faces .portrait:first-child{background:#09654f;color:white}
+.jointIdentity .grow{min-width:0;display:grid;gap:3px}
+.jointIdentity small{font-size:.8rem;font-weight:500;letter-spacing:0}
+.jointIdentity svg{flex-shrink:0}
+.partnerInfo{background:#f2f8f5;padding:14px;border:0;border-radius:16px}
+.partnerInfo .row{gap:10px}
+.partnerInfo .portrait{width:44px;height:44px}
+.partnerInfo>small{line-height:1.35}
+#pairPreview{color:#09634d;display:block;font-weight:700}
+#form .picTools label{display:flex;align-items:center;min-height:44px;margin:0}
+#form .picTools button{min-height:44px}
+@media(max-width:760px){.switcher .pairedSync{max-width:100%;overflow:hidden;white-space:nowrap}.pairedSync .btn{min-width:0;max-width:55%}.pairedSync .cut{display:block;min-width:0}.pairedSync .btn svg{flex:none}}
 </style>
 </head>
 <body>
@@ -299,10 +314,10 @@ function mergeStore(store){
  }
  return [...store.goals,...store.bin.filter(x=>recoverable(x.when)).map(x=>({...x.g,removedAt:x.when}))].map(g=>({...g,tx:g.tx.concat(extra.get(g.id)||[])}))
 }
-function serializeStore(store,joint,actor,photo=''){
+function serializeStore(store,joint,actor,photo='',label=null){
  const all=mergeStore(store),payload=joint?portion(all,actor):all;
  if(joint&&safePhoto(photo))payload.photo=photo;
- return JSON.stringify({apartaVersion:2,payload})
+ return JSON.stringify({apartaVersion:2,payload,...(!joint&&label?{partnerLabel:label}:{})})
 }
 function checkUpdate(previous,next,actor,joint){
  const full=mergeStore(next),before=mergeStore(previous);
@@ -413,6 +428,10 @@ function lockSpace(){
  const keySpace=space;
  vaultKeys[keySpace]=null;
  const empty={goals:[],bin:[],removed:[]};if(keySpace==='shared')world.pics={a:'',b:''};
+ if(keySpace==='private'){
+  world.partnerLabel=null;world.person[other()]=world.partnerName||'Pareja';
+  world.hasNames=!!(world.savedName&&world.partnerName)
+ }
  world={...world,[keySpace+'Goals']:[],[keySpace+'Store']:empty,locked:{...world.locked,[keySpace]:true}};
  chosen[keySpace]='';epoch++;undo=null;tab='home';boardFilter='';search='';$('toast').hidden=true;
  closeModal();setWorld(world)
@@ -584,13 +603,36 @@ async function readCloud(u,q,keys=vaultKeys){
  if(q.me===actor&&q.pv===pv&&q.sv===sv&&q.pairVersion===pairVersion&&q.today===day)return {same:true};
  today=day;
  const opened=await openRecords(u,priv,shared,keys);
+ const partnerRole=actor==='a'?'b':'a',partnerName=names?.[partnerRole]||'';
+ const label=opened.priv?JSON.parse(opened.priv.body)?.partnerLabel:null;
+ const partnerLabel=member?.uid&&label?.member===member.uid&&typeof label.name==='string'&&label.name.trim()?{member:member.uid,name:label.name.trim().slice(0,30)}:null;
+ const person={[actor]:names?.[actor]||(u.displayName||'').trim().split(/\s+/)[0].slice(0,30)||'Tú',[partnerRole]:partnerLabel?.name||partnerName||'Pareja'};
  const privateStore=splitStore(JSON.parse(unpack(opened.priv)?.body||'[]'),false);
  const sections={a:unpack(opened.shared?.a),b:unpack(opened.shared?.b)};
  const pics=Object.fromEntries(['a','b'].map(k=>[k,safePhoto(JSON.parse(sections[k]?.body||'{}').photo)]));
  const sharedStore=splitStore(combine(sections),true);
  const privateGoals=privateStore.goals,sharedGoals=sharedStore.goals;
 
- return {me:actor,mail:u.email,pics,hasNames:!!names?.a&&!!names?.b,savedName:!!names?.[actor],linked:!!member&&!paused,paused:!!paused,recipient:actor==='a'?member?.email||'':'',request:invite?.request||null,expires:invite?.expires,waiting:invite?.to||isLink(invite?.code),pending:invite?.code||'',today:day,person:{a:names?.a||'Titular',b:names?.b||'Pareja'},privateGoals,sharedGoals,privateStore,sharedStore,flags:opened.flags,locked:opened.locked,pendingCipher:opened.pending,ownPlain:!!shared?.[actor]?.body&&!encrypted(shared[actor]),pv,sv,pairVersion}
+ return {me:actor,mail:u.email,pics,partnerLabel,partnerName,pairMember:member?.uid,hasNames:!!names?.[actor]&&!!(partnerLabel||partnerName),savedName:!!names?.[actor],linked:!!member&&!paused,paused:!!paused,recipient:actor==='a'?member?.email||'':'',request:invite?.request||null,expires:invite?.expires,waiting:invite?.to||isLink(invite?.code),pending:invite?.code||'',today:day,person,privateGoals,sharedGoals,privateStore,sharedStore,flags:opened.flags,locked:opened.locked,pendingCipher:opened.pending,ownPlain:!!shared?.[actor]?.body&&!encrypted(shared[actor]),pv,sv,pairVersion}
+}
+async function profilePatch(u,w,q){
+ const patch={};
+ if(!w.savedName||w.person[me]!==q.name)patch['names/'+me]=q.name;
+ if(q.partnerAlias===undefined)return patch;
+ if(!w.pairMember||!w.linked||q.privateRev!==w.pv||w.locked.private||world.locked.private)throw Error('CAMBIO');
+ const path='private/'+u.uid,rev=w.pv+1;
+ const label=q.partnerAlias?{member:w.pairMember,name:q.partnerAlias}:null;
+ let body=serializeStore(w.privateStore,false,me,'',label);
+ if(w.flags.private){
+  const key=vaultKeys.private;
+  if(!key)throw Error('Desbloquea Mis metas para guardar el apodo.');
+  const text=body;
+  body=await seal(text,key,path,rev);
+  if((await unseal({body,rev},key,path)).body!==text)throw Error('No se pudo comprobar el cifrado.');
+ }
+ if(body.length>1500000)throw Error('No hay espacio para guardar el apodo.');
+ patch[path]={body,rev};
+ return patch
 }
 async function rpc(q){
  const u=session;if(!u||u!==auth.currentUser||(q.expected&&u.email!==q.expected))throw Error('Vuelve a entrar con tu cuenta.');
@@ -626,7 +668,12 @@ async function rpc(q){
     }
     case 'cancel':await put('invite',null);break;
     case 'pause':case 'resume':if(me!=='a'||(!w.paused&&!w.linked))throw Error('Solo la cuenta titular puede cambiar el acceso.');await put('paused',q.op==='pause');break;
-    case 'alias':await put('names/'+me,q.name);break;
+    case 'alias':{
+     if(q.partnerAlias===undefined){await put('names/'+me,q.name);break}
+     const patch=await profilePatch(u,w,q);
+     if(u!==session)throw Error('Cambió tu cuenta.');
+     await rtApi.update(dbRef('/'),patch);sent=true;break
+    }
     case 'profile':case 'seal':case 'save':{
      if(q.rev!==(q.shared?w.sv:w.pv))throw Error('CAMBIO');
      if(q.shared&&w.paused)throw Error('La colaboración está pausada.');
@@ -642,7 +689,7 @@ async function rpc(q){
      checkUpdate(prior,store,me,q.shared);
      const rev=1+(q.shared?Number(w.sv.split(':')[me==='a'?0:1]):w.pv);
      const path=q.shared?'shared/'+me:'private/'+u.uid;
-     let body=serializeStore(store,q.shared,me,photo);
+     let body=serializeStore(store,q.shared,me,photo,w.partnerLabel);
      if(q.op==='seal'||w.flags[s]){
       const plain=body;
       const key=q.op==='seal'?q.key:vaultKeys[s];
@@ -652,8 +699,9 @@ async function rpc(q){
      }
      if(body.length>1500000)throw Error('El historial excede el espacio disponible. No se guardaron cambios.');
      if(q.op==='profile'){
+      const patch=await profilePatch(u,w,q);
       if(u!==session)throw Error('Cambió tu cuenta.');
-      await rtApi.update(dbRef('/'),{[path]:{body,rev},['names/'+me]:q.name});sent=true
+      await rtApi.update(dbRef('/'),{...patch,[path]:{body,rev}});sent=true
      }else await put(path,{body,rev});
      if(u===session&&q.op==='seal')vaultKeys[s]=q.key;
      break
@@ -744,7 +792,7 @@ function myPlan(g,k=me){return plan(mine(g,k))}
 function switcher(){
 
  return `<div class="switcher between"><div class="segment"><button class="${!isShared()?'on':''}" data-a="personal">${ic('lock',17)}Mis metas</button><button class="${isShared()?'on':''}" data-a="shared">${ic('duo',19)}En pareja</button></div>
- <div class="row"><button id="sync" class="link" data-a="refresh">${statusText()}</button>${btn('pair',world.paused?'Cuenta':world.linked?'Mi pareja':world.request?'Revisar solicitud':world.waiting?'Ver invitación':me==='a'?'Invitar':'Cuenta','duo','ghost compact')}</div></div>
+ <div class="row pairedSync"><button id="sync" class="link" data-a="refresh">${statusText()}</button>${btn('pair',world.paused?'Cuenta':world.linked?(isShared()?'Mi perfil':world.partnerName||world.partnerLabel?'<span class="cut">Con '+esc(world.person[other()])+'</span>':'Mi pareja'):world.request?'Revisar solicitud':world.waiting?'Ver invitación':me==='a'?'Invitar':'Cuenta','duo','ghost compact')}</div></div>
  ${world.paused?'<p class="notice push">La colaboración está pausada. Las metas personales siguen disponibles.</p>':''}
  ${jointIdentity()}
  ${isShared()&&world.pendingCipher&&!world.locked.shared?'<div class="notice cipherNotice">Cifrado de pareja incompleto.'+btn('privacy','Revisar','lock','soft compact')+'</div>':''}`
@@ -800,7 +848,10 @@ function jointTitle(){
 }
 function jointIdentity(){
  if(!isShared()||!world.linked)return '';
- return '<button data-a="account" class="jointIdentity" aria-label="'+esc(jointTitle())+' · Mi perfil"><span class="faces">'+avatar('a')+avatar('b')+'</span><b class="fit">'+esc(world.hasNames?jointTitle():world.savedName?'Compartes con '+world.person[other()]:'Agrega tu nombre a En pareja')+'</b>'+ic('edit',15)+'</button>'
+ const name=world.partnerLabel?.name||world.partnerName;
+ const title=world.hasNames?jointTitle():name?'Compartes con '+name:'Metas en pareja';
+ const hint=!world.savedName?'Completa tu perfil':!name?'Agrega el nombre de tu pareja':'';
+ return '<button type="button" data-a="account" class="jointIdentity"><span class="faces">'+avatar('a')+avatar('b')+'</span><span class="grow fit"><b>'+esc(title)+'</b>'+(hint?'<small>'+hint+'</small>':'')+'</span>'+ic('edit',16)+'</button>'
 }
 async function resizePortrait(file){
  if(!file||file.size>12*1024*1024||!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type))throw Error('Elige una foto JPG, PNG, HEIC o WebP de hasta 12 MB.');
@@ -823,23 +874,37 @@ function account(){
  const otherRole=other(),linked=world.linked||world.paused;
  const blocked=world.paused||world.locked.shared||(world.pendingCipher&&world.ownPlain);
  let pic=world.pics[me],busy=false;
+ const canLabel=world.linked&&!world.locked.private;
  const access=linked?
- '<div class="partnerInfo"><small>'+(world.paused?'Acceso pausado':'Compartes «En pareja» con')+'</small><div class="row">'+avatar(otherRole)+'<div class="grow fit"><b>'+esc(world.person[otherRole])+'</b>'+(world.recipient?'<br><small>'+esc(world.recipient)+'</small>':'')+'</div></div><small>Las metas personales quedan separadas. Cada quien elige su nombre y foto.</small>'+
- (me==='a'?(world.paused?btn('resume','Reanudar con esta cuenta','','ghost'):btn('pause','Pausar acceso compartido','','ghost danger'))+'<small>Pausar mantiene el vínculo con esta cuenta.</small>':'')+'</div>':
+ '<section class="partnerInfo"><b>Con quién compartes</b><div class="row">'+avatar(otherRole)+'<div class="grow fit"><b>'+esc(world.partnerName||world.partnerLabel?.name||'Tu pareja')+'</b>'+(world.recipient?'<br><small>'+esc(world.recipient)+'</small>':'')+'<br><small>'+(world.paused?'Acceso pausado':'Solo comparten «En pareja»')+'</small></div></div>'+
+ (canLabel?'<label>Nombre de tu pareja para ti<input id="partnerAlias" maxlength="30" autocomplete="off" placeholder="'+esc(world.partnerName||'Nombre o apodo')+'" value="'+esc(world.partnerLabel?.name||'')+'"></label><small>Tu pareja no ve este apodo. Déjalo vacío para usar el nombre de su perfil.</small><output class="fit" id="pairPreview" aria-live="polite"></output>':world.paused?'':'<small>Desbloquea Mis metas para personalizar el apodo.</small>')+'</section>':'';
+ const manage=linked?
+ (me==='a'?(world.paused?btn('resume','Reanudar con esta cuenta','','ghost'):btn('pause','Pausar acceso compartido','','ghost danger'))+'<small>La pausa conserva el vínculo y las metas personales de ambos.</small>':''):
  btn('pair',world.request?'Revisar solicitud':world.waiting?'Ver invitación':'Vincular con un enlace','duo','soft');
  modal('Mi perfil',`<div class="row"><div id="picPreview">${avatar(me,pic,'large')}</div><div class="grow fit"><b>${esc(world.mail)}</b>
  ${blocked?'<br><small>La foto se administra con el espacio En pareja activo y desbloqueado.</small>':'<div class="picTools"><label class="link" for="pickPhoto">Cambiar foto</label><input id="pickPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="pickInput"><button type="button" class="danger" id="dropPhoto" '+(pic?'':'hidden')+'>Quitar</button></div>'}
  </div></div>
- <label>Nombre visible<input id="alias" maxlength="30" required autocomplete="off" placeholder="Tu nombre" value="${esc(world.savedName?world.person[me]:(session?.displayName||'').split(' ')[0].slice(0,30))}"></label>
- <small>Este nombre y foto se compartirán con tu pareja en Aparta. No cambian tu perfil de Google.</small>
- ${submit('Guardar perfil')}${access}${btn('logout','Cerrar sesión','','ghost')}`,()=>{
+ <label>Tu nombre visible<input id="alias" maxlength="30" required autocomplete="off" placeholder="Tu nombre" value="${esc(world.savedName?world.person[me]:(session?.displayName||'').split(' ')[0].slice(0,30))}"></label>
+ <small>Tu pareja verá tu nombre y foto en Aparta.</small>
+ ${access}${submit('Guardar perfil')}${manage}${btn('logout','Cerrar sesión','','ghost')}`,()=>{
   if(busy)throw Error('Espera a que termine de cargar la foto.');
   const name=$('alias').value.trim();
   if(!name)throw Error('Escribe tu nombre.');
   const changed=pic!==world.pics[me];
-  if(!changed&&name===world.person[me]&&world.savedName)return closeModal();
-  return write(changed?{op:'profile',name,photo:pic,shared:true,rev:world.sv}:{op:'alias',name},'Perfil actualizado')
+  const alias=canLabel?$('partnerAlias').value.trim():'';
+  const rename=canLabel&&alias!==(world.partnerLabel?.name||'');
+  if(!changed&&!rename&&name===world.person[me]&&world.savedName)return closeModal();
+  const q=changed?{op:'profile',name,photo:pic,shared:true,rev:world.sv}:{op:'alias',name};
+  if(rename)Object.assign(q,{partnerAlias:alias,privateRev:world.pv});
+  return write(q,'Perfil actualizado')
  });
+ if(canLabel){
+  const preview=()=>{
+   const self=$('alias').value.trim(),partner=$('partnerAlias').value.trim()||world.partnerName;
+   $('pairPreview').textContent=self&&partner?'Metas de '+(me==='a'?[self,partner]:[partner,self]).join(' y '):'';
+  };
+  $('alias').oninput=$('partnerAlias').oninput=preview;preview()
+ }
  if(!blocked){
   const input=$('pickPhoto');
   const render=()=>{$('picPreview').innerHTML=avatar(me,pic,'large');$('dropPhoto').hidden=!pic;$('error').hidden=true};
@@ -923,6 +988,9 @@ function undoChange(){
  return finish({...prev,bin:prev.bin.concat(added)},'Cambio deshecho',false)
 }
 
+function partnerConfirmation(){
+ return '<b>'+esc(world.partnerName||world.person[other()])+'</b>'+(world.recipient?' ('+esc(world.recipient)+')':'')
+}
 function duoActions(a){
  switch(a){
  case 'personal':return switchSpace('private');
@@ -930,7 +998,7 @@ function duoActions(a){
  case 'account':return account();
  case 'pair':return pair();
  case 'refresh':return pull(true);
- case 'resume':return confirmAction('¿Reanudar el acceso?','¿Estás seguro de volver a compartir el historial de pareja con '+esc(world.person[other()])+'?','Sí, reanudar',()=>write({op:'resume'},'Colaboración reanudada'));
+ case 'resume':return confirmAction('¿Reanudar el acceso?','¿Estás seguro de volver a compartir el historial de pareja con '+partnerConfirmation()+'?','Sí, reanudar',()=>write({op:'resume'},'Colaboración reanudada'));
  case 'reopen':return inviteResult(world.pending);
  case 'sendLink':{
   if(!navigator.share||!isLink(world.pending))return;
@@ -943,7 +1011,7 @@ function duoActions(a){
   if(box)box.open=true;
   return copyBox('inviteText').then(ok=>{if(ok&&box)box.open=false;el.textContent=ok?'Listo. Pégalo en tu chat privado.':'Selecciona el texto y cópialo manualmente.'})
  }
- case 'request':return write({op:'request'},'Solicitud enviada');
+ case 'request':return confirmAction('¿Solicitar acceso?','¿Estás seguro de que quieres compartir tu correo de Google <b>'+esc(world.mail)+'</b> con quien te invitó? Si te acepta, se vincularán sus cuentas en Aparta. Tus metas personales seguirán siendo privadas.','Sí, solicitar acceso',()=>write({op:'request'},'Solicitud enviada'));
  case 'accept':return confirmPair();
  case 'join':{
  const code=$('joinCode').value.trim().toUpperCase().replace(/[- ]/g,'');
@@ -953,7 +1021,7 @@ function duoActions(a){
  case 'invite':return write({op:'invite'},'Enlace listo');
  case 'legacyInvite':if(!$('recipient').value||!$('recipient').checkValidity())throw Error('Revisa el correo de la otra persona.');return write({op:'legacyInvite',to:$('recipient').value.trim()},'Código listo');
  case 'cancel':return confirmAction('¿Cancelar invitación?',world.request?'La solicitud se rechazará y el enlace dejará de funcionar.':'La invitación dejará de funcionar. Podrás crear otra.','Sí, cancelar',()=>write({op:'cancel'},'Invitación cancelada'));
- case 'pause':return confirmAction('¿Pausar el acceso?','¿Estás seguro de pausar las metas que compartes con '+esc(world.person[other()])+'? Ambos conservarán sus metas personales. Se podrá reanudar únicamente con esta misma cuenta.','Sí, pausar',()=>write({op:'pause'},'Acceso pausado'));
+ case 'pause':return confirmAction('¿Pausar el acceso?','¿Estás seguro de pausar las metas que compartes con '+partnerConfirmation()+'? Ambos conservarán sus metas personales. Se podrá reanudar únicamente con esta misma cuenta.','Sí, pausar',()=>write({op:'pause'},'Acceso pausado'));
  case 'copy':return copyBox('code').then(x=>$('code').insertAdjacentHTML('afterend','<small>'+(x?'Copiado':'Copia el código seleccionado.')+'</small>'));
  case 'myplan':case 'bothplan':view=a==='myplan'?'mine':'both';pastMode=false;draw();return;
  case 'readonly':return toast('Solo puedes editar tus propios movimientos.');
@@ -1075,7 +1143,7 @@ function dashboard(){
  <div class="monthInfo"><span>Te falta aportar en ${longMonths[dt(today).getMonth()]}</span><b class="number fit">${fmt(monthLeft)}</b></div>
  </section>
  ${expired?'<p class="small amber lateHint">El cálculo del mes excluye metas con el plazo vencido.</p>':''}
- <div class="between groupTitle"><h1>${joint?(world.linked?'Nuestras metas':'Metas en pareja'):'Mis metas'} <span>${count}</span></h1>${btn('new','Nueva meta','plus','primary compact')}</div>
+ <div class="between groupTitle"><h1>${joint?(world.linked?'Todas las metas':'Metas en pareja'):'Mis metas'} <span>${count}</span></h1>${btn('new','Nueva meta','plus','primary compact')}</div>
  ${count>=5?'<div class="boardTools"><input id="findGoal" type="search" aria-label="Buscar una meta" autocomplete="off" placeholder="Buscar meta" value="'+esc(boardFilter)+'"><select aria-label="Ordenar metas" id="orderGoals"><option value="due">Próximo aporte</option><option value="progress">Mayor avance</option><option value="alpha">Nombre A–Z</option></select></div>':''}
  <div id="overview"></div><div class="hint foot">${ic(joint?'duo':'lock',15)}${joint?'Avance de ambos · Próximos aportes tuyos':'Metas personales · MXN'}</div>`;
  function paint(){
@@ -1242,7 +1310,7 @@ let url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement
 }
 function csv(){let safe=v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"';
 let lines=['Fecha,Meta,Persona,Tipo,Monto MXN,Nota,Saldo MXN'],bal=0,g=current();
-for(let t of moves(g).reverse()){bal+=t.v;lines.push([t.d,safe(g.name),safe(world.person[t.who||g.owner||me]),t.id==='initial'?'Saldo inicial':t.v>0?'Aportación':'Retiro',(t.v/100).toFixed(2),safe(t.note),(bal/100).toFixed(2)].join(','))}
+for(let t of moves(g).reverse()){bal+=t.v;lines.push([t.d,safe(g.name),safe((t.who||g.owner||me)===me?world.person[me]:world.partnerName||'Pareja'),t.id==='initial'?'Saldo inicial':t.v>0?'Aportación':'Retiro',(t.v/100).toFixed(2),safe(t.note),(bal/100).toFixed(2)].join(','))}
 download('Aparta-'+today+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8')}
 function calendar(){
 let g=current(),p=myPlan(g),r=p.future.slice(0,60);
