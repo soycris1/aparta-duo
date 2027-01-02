@@ -55,6 +55,78 @@ dialog input,dialog select,.cash{min-width:0}
 .switcher>.row{height:44px}.switcher .compact{min-height:44px}
 }
 @media(max-width:385px){.titleline .compact{font-size:.82rem;padding:8px}.titleline .compact svg{display:none}.switcher .segment button{font-size:.86rem}}
+nav:empty{display:none}
+.hero.panorama{margin-top:16px;min-height:0;padding:25px 29px 16px;gap:14px;border-radius:22px}
+.panorama .art{left:auto;width:min(100%,720px)}
+.lead .number{font-size:clamp(2.1rem,5vw,2.8rem);letter-spacing:-.045em;line-height:1.16;margin:3px 0}
+.balanceBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;color:#c8f9df;font-size:.9rem}
+.balanceBtn:hover{text-decoration:underline}
+.monthInfo{display:flex;gap:4px 14px;justify-content:space-between;flex-wrap:wrap;align-items:center;border-top:1px solid #ffffff38;padding-top:14px;font-size:.95rem;color:#e2f3ef}
+.monthInfo b{font-size:1.19rem;color:white}
+.lateHint{margin-top:8px}
+.groupTitle{margin:24px 0 14px;flex-wrap:wrap}
+.groupTitle h1{font-size:1.36rem;display:flex;gap:9px;align-items:center}
+.groupTitle h1 span{background:#e3ebe7;color:#406159;min-width:26px;text-align:center;border-radius:20px;padding:4px 7px;font-size:.85rem;letter-spacing:0}
+.boardTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,175px);gap:10px;margin-bottom:14px}
+.boardTools>*{height:44px}
+#overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}
+.goalTile{position:relative;border:1px solid #dfe7e4;border-radius:20px;background:white;overflow:hidden;min-width:0;--tint:#e4f5ec;--tone:#00775d}
+.goalTile[data-kind=plane]{--tint:#e4f0ff;--tone:#286798}
+.goalTile[data-kind=home],.goalTile[data-kind=bag]{--tint:#fff0e2;--tone:#aa4e1a}
+.goalTile[data-kind=car],.goalTile[data-kind=shield]{--tint:#f0ebfd;--tone:#654d9b}
+.goalTile.reached{--tint:#e4f5ec;--tone:#00775d}
+.tileOpen{width:100%;height:100%;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:18px 19px 14px;font-weight:400}
+.tileOpen:hover{background:#fafdfe}
+.tileOpen:focus-visible{outline-offset:-4px;border-radius:inherit}
+.tileHead,.tileDue{display:flex;align-items:center;gap:10px}
+.tileHead .ico{width:37px;height:37px;border-radius:12px;background:var(--tint);color:var(--tone)}
+.tileName{line-height:1.25;letter-spacing:-.02em;font-size:1.1rem;font-weight:650;min-width:0}
+.pct{margin-left:auto;font-weight:650;color:var(--tone);font-variant-numeric:tabular-nums;font-size:.95rem}
+.tileTrack{height:7px;border-radius:10px;background:#eaf0ee;overflow:hidden;margin:14px 0 8px}
+.tileTrack span{display:block;height:100%;border-radius:inherit;background:var(--tone)}
+.tileAmount{font-size:.93rem;color:var(--muted);margin-bottom:14px}
+.tileAmount b{color:var(--ink);font-size:1.04rem}
+.tileDue{border-top:1px solid var(--line);margin-top:auto;padding:13px 45px 0 0;gap:7px;min-height:43px;font-size:.89rem}
+.reached .tileDue{padding-right:0}
+.tileDue span{min-width:0}
+.quick{display:grid;place-items:center;position:absolute;bottom:6px;right:10px;width:46px;height:46px;border-radius:50%;color:var(--green)}
+.quick svg{background:var(--mint);width:36px;height:36px;padding:8px;border-radius:50%}
+.quick:hover svg{background:var(--green);color:white}
+.reckon{border:1px solid var(--line);padding:14px 16px;border-radius:15px}
+.reckon .number{font-size:1.7rem;margin:5px 0}
+.reckon details{padding:0;border:0;margin:0}
+.pickFund{display:grid;grid-template-columns:22px 1fr minmax(0,auto);gap:10px;align-items:center;min-height:46px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
+.pickFund input{appearance:auto;-webkit-appearance:checkbox;accent-color:var(--green);margin:0;width:20px;height:20px;padding:0}
+.pickFund span:last-child{font-weight:400;max-width:145px}
+.backList{margin-top:9px;min-height:44px}
+.backList svg{transform:rotate(90deg)}
+.backList+.titleline{margin-top:4px}
+@media(max-width:760px){
+.hero.panorama{margin-top:5px;padding:17px 19px 14px;gap:7px}
+.panorama .art{width:100%}
+.lead .number{font-size:clamp(1.8rem,8.4vw,2.35rem)}
+.lead .number.longSum{font-size:clamp(1.32rem,6vw,1.9rem)}
+.monthInfo{padding-top:11px;font-size:.88rem;column-gap:5px}
+.monthInfo b{font-size:1.07rem}
+.balanceBtn{font-size:.85rem;min-height:39px}
+.groupTitle{margin:16px 0 11px;gap:5px}
+.groupTitle h1{font-size:1.16rem;gap:6px}
+.groupTitle .btn{font-size:.88rem;padding:9px 12px;gap:4px;min-height:44px}
+.groupTitle svg{width:18px}
+#overview{gap:12px;grid-template-columns:minmax(0,1fr)}
+.tileOpen{padding:14px 16px 10px}
+.tileHead .ico{width:34px;height:34px}
+.tileTrack{margin:10px 0 5px}
+.tileAmount{margin-bottom:9px}
+.tileDue{min-height:39px;padding-top:9px}
+.quick{bottom:2px;right:8px}
+.boardTools{grid-template-columns:1fr minmax(0,49%);gap:7px;margin-bottom:12px}
+.boardTools>*{padding-left:10px;padding-right:6px}
+.boardTools select{padding-right:22px;background-position:right 6px center}
+.backList{margin-top:0}
+}
+@media(max-width:370px){.groupTitle h1{font-size:1.04rem}.groupTitle .btn{padding:9px}.groupTitle svg{display:none}.boardTools{grid-template-columns:1fr 154px}}
+
 </style>
 </head>
 <body>
@@ -66,7 +138,7 @@ dialog input,dialog select,.cash{min-width:0}
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const paths={duo:'M14 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm5-3a4 4 0 0 1 0 7m5 9v-2a4 4 0 0 0-4-4',
+const paths={bank:'M3 9h18L12 3 3 9Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',duo:'M14 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm5-3a4 4 0 0 1 0 7m5 9v-2a4 4 0 0 0-4-4',
 home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
 plan:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2',
 log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',eye:'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',blind:'m3 3 18 18M9 5.5Q17 3 22 12l-3 4M6 7q-3 2-4 5 5 10 15 6m-7-8q-3 5 4 4',
@@ -94,7 +166,7 @@ function validDate(s){return typeof s==='string'&&/^(19|20|21)\d\d-\d\d-\d\d$/.t
 const months='ene feb mar abr may jun jul ago sep oct nov dic'.split(' '),longMonths='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
 function date(s,year=false,long=false){let d=dt(s);return d.getDate()+(long?' de ':' ')+(long?longMonths:months)[d.getMonth()]+(year?(long?' de ':' ')+d.getFullYear():'')}
 function when(s){let n=days(today,s);return n===0?'Hoy':n===1?'Mañana':n<0?'Venció hace '+(-n)+(-n===1?' día':' días'):'En '+n+' días'}
-function cents(v){let s=String(v).replace(/[$\s]/g,'');if(/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s))s=s.replaceAll(',','');else if(/^\d*,\d{1,2}$/.test(s))s=s.replace(',','.');if(!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(s))return NaN;let [a,b='']=s.split('.');let n=Number(a)*100+Number(b.padEnd(2,'0'));return n<=MAX?n:NaN}
+function cents(v,limit=MAX){let s=String(v).replace(/[$\s]/g,'');if(/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s))s=s.replaceAll(',','');else if(/^\d*,\d{1,2}$/.test(s))s=s.replace(',','.');if(!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(s))return NaN;let [a,b='']=s.split('.');let n=Number(a)*100+Number(b.padEnd(2,'0'));return n<=limit?n:NaN}
 function money(n){return (n<0?'−':'')+'$'+(Math.abs(n)/100).toLocaleString('es-MX',{minimumFractionDigits:n%100?2:0,maximumFractionDigits:2})}
 const uid=()=>crypto.randomUUID();
 function semi(s){let d=dt(s).getDate();return d<=15?month(s,0,15):month(s,0,31)}
@@ -182,6 +254,7 @@ const other=()=>me==='a'?'b':'a',nickname=k=>k===me?'Tú':world.person[k],isShar
 let db={version:1,goals:[],active:''},tmp=demo(),memory=false,broken=false,raw=null,tab='home',hiddenMoney=false,showN=20,filterType='all',search='',undo=null,timer;
 const current=()=>db.goals.find(g=>g.id===db.active)||tmp,isDemo=()=>!db.goals.length,fmt=n=>hiddenMoney?'••••':money(n);
 function setWorld(w,active){
+ const was=space,previousCount=db.goals.length,initial=!world||world.gate||world.mail!==w.mail;
  if(!w.gate&&joinKey)clearLink();
  if(w.gate){if(world?.gate&&world.pending&&!w.pending)w.closedRequest=true;world=w;db={version:1,goals:[],active:''};gate();return}
  if(world?.mail&&world.mail!==w.mail){chosen={private:'',shared:''};space='private';tab='home';search='';undo=null}if(!world||world.gate)space=(w.sharedGoals.length||(w.linked&&(world?.gate||w.me==='b')&&!w.privateGoals.length))?'shared':'private';
@@ -190,6 +263,10 @@ function setWorld(w,active){
  let goals=isShared()?w.sharedGoals:w.privateGoals;
  if(!w.paused&&!isShared()&&active==='@shared'){space='shared';goals=w.sharedGoals}
  let id=active||chosen[space];db={goals,version:1,active:goals.some(g=>g.id===id)?id:goals[0]?.id||''};
+ if(initial||(previousCount<2&&goals.length>1&&tab==='home'&&!active)||space!==was||active==='@shared'||(tab==='auto')||(!active&&db.goals.length&&!goals.some(g=>g.id===id))){
+  boardFilter='';boardOrder='due';tab=goals.length>1?'board':'home';view='mine'
+ }
+ if(!goals.length)tab='home';
  chosen[space]=db.active;draw()
 }
 function save(nd){chosen[space]=nd.active;db=nd}
@@ -347,7 +424,7 @@ async function rpc(q){
 function statusText(){return !ONLINE?'Demo local':writing?'Guardando…':!connected?'Reintentar':reading?'Actualizando…':'Sincronizado'}
 function refreshStatus(){if($('sync')){$('sync').textContent=statusText();$('sync').classList.toggle('retry',!connected)}}
 async function pull(force=false){
- if(onDevice||!session||reading||writing||(!force&&(($('modal').open&&!$('manualLink'))||document.hidden||document.activeElement?.id==='search'||(world?.gate&&!world.pending))))return;
+ if(onDevice||!session||reading||writing||(!force&&(($('modal').open&&!$('manualLink'))||document.hidden||['search','findGoal','orderGoals'].includes(document.activeElement?.id)||(world?.gate&&!world.pending))))return;
  reading=true;refreshStatus();let i=epoch;
  try{
   const w=await rpc({op:'read',...(!force&&world?{pv:world.pv??-1,sv:world.sv??-1,me,pairVersion:world.pairVersion??-1,today}:{})});
@@ -401,7 +478,7 @@ function finish(next,msg,rev=true){
  return write({op:'save',shared:isShared(),rev:isShared()?world.sv:world.pv,goals:next.goals},msg,next.active,rev?{data:db,space}:null)
 }
 function change(g,msg){return finish({...db,goals:db.goals.map(x=>x.id===g.id?g:x)},msg)}
-function switchSpace(s){space=s;tab='home';view='mine';undo=null;$('toast').hidden=true;closeModal();setWorld(world);window.scrollTo(0,0)}
+function switchSpace(s){space=s;tab='auto';view='mine';undo=null;$('toast').hidden=true;closeModal();setWorld(world);window.scrollTo(0,0)}
 function fraction(g,k){return g.owner===k?g.part:100-g.part}
 function mine(g,k=me){
  if(!g.shared)return g;
@@ -437,7 +514,7 @@ function inviteResult(code){
   return modal('Comparte tu enlace','<p>Envíalo por privado. Cuando te pidan acceso, vuelve a Aparta y toca <b>Revisar solicitud</b>.</p>'+
    (navigator.share?btn('sendLink','Compartir enlace','duo'):'')+
    btn('copyInvite','Copiar enlace','',navigator.share?'soft':'primary')+
-   '<small id="copyFeedback" role="status" aria-live="polite">Un solo uso. Vence el '+esc(until)+'.</small><details id="manualLink"><summary>Ver enlace</summary><textarea id="inviteText" rows="4" readonly aria-label="Enlace de invitación" style="width:100%;font:inherit;padding:8px;border:1px solid #abcac1;border-radius:12px">'+esc(url)+'</textarea></details>'+btn('close','Listo','','ghost')+btn('cancel','Cancelar invitación','','ghost danger'))
+   '<small id="copyFeedback" role="status" aria-live="polite">Un solo uso. Vence el '+esc(until)+'</small><details id="manualLink"><summary>Ver enlace</summary><textarea id="inviteText" rows="4" readonly aria-label="Enlace de invitación" style="width:100%;font:inherit;padding:8px;border:1px solid #abcac1;border-radius:12px">'+esc(url)+'</textarea></details>'+btn('close','Listo','','ghost')+btn('cancel','Cancelar invitación','','ghost danger'))
  }
  const text='Te invito a Aparta Dúo. Entra con la cuenta de Google que me diste en '+publicURL+' y usa el código '+code+'.';
  modal('Invitación para dos','<p>Envía este mensaje por privado a <b class="fit">'+esc(world.waiting)+'</b>.</p><textarea id="inviteText" rows="5" readonly aria-label="Mensaje de invitación" style="width:100%;font:inherit;padding:12px;border:1px solid #abcac1;border-radius:12px">'+esc(text)+'</textarea>'+btn('copyInvite','Copiar enlace y código','duo')+'<small id="copyFeedback" role="status"></small><small>El código es de un solo uso y vence 24 horas después de crearlo. Aparta no envía correos.</small>'+btn('close','Listo','','ghost'))
@@ -524,14 +601,16 @@ if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;$('close').foc
 }
 function fail(msg){if(!$('modal').open){toast(msg);return}let p=$('error');p.hidden=false;p.textContent=msg;p.scrollIntoView({block:'nearest'})}
 function draw(){if(!world||world.gate)return;
-const g=current(),p=plan(g),d=isDemo();
+const g=current(),d=isDemo();
 $('nav').innerHTML=Object.entries({home:'Resumen',plan:'Mi plan',log:'Historial'}).map(([a,n])=>`<button class="navbtn ${tab===a?'on':''}" ${tab===a?'aria-current="page"':''} data-a="${a}">${ic(a,20)}${n}</button>`).join('');
 $('tools').innerHTML=ico('mask',hiddenMoney?'blind':'eye',hiddenMoney?'Mostrar montos':'Ocultar montos')+ico('settings','gear','Ajustes y respaldos');
 if(d){$('tools').innerHTML=ico('settings','gear','Ajustes y respaldos');$('main').innerHTML=switcher()+baseView();$('nav').innerHTML='';return}
-$('main').innerHTML=`${switcher()}<div class="between titleline"><button data-a="goals" class="goalbtn" aria-label="Cambiar meta, ${esc(g.name)}"><span class="ico">${ic(g.symbol,24)}</span><span class="goaltext" style="min-width:0">${d?'<span class="demoMobile" style="display:none">Ejemplo</span>':''}<span class="row"><h1 class="cut">${esc(g.name)}</h1>${ic('down',19)}</span></span></button><div class="row" style="flex:none">${d?'<span class="badge demo">Ejemplo</span>':''}${g.shared&&g.owner!==me?btn('new','Nueva meta','plus','ghost compact'):btn('edit','Editar meta','edit','ghost compact')}${g.shared&&g.owner!==me?'':ico('new','plus','Nueva meta')}</div></div>
+if(tab==='board')return dashboard();
+const p=plan(g);
+$('main').innerHTML=`${switcher()}${db.goals.length>1?'<button class="link backList" data-a="goals">'+ic('down',18)+'Todas las metas ('+db.goals.length+')</button>':''}<div class="between titleline"><button data-a="goals" class="goalbtn" aria-label="Cambiar meta, ${esc(g.name)}"><span class="ico">${ic(g.symbol,24)}</span><span class="goaltext" style="min-width:0">${d?'<span class="demoMobile" style="display:none">Ejemplo</span>':''}<span class="row"><h1 class="cut">${esc(g.name)}</h1>${ic('down',19)}</span></span></button><div class="row" style="flex:none">${d?'<span class="badge demo">Ejemplo</span>':''}${g.shared&&g.owner!==me?btn('new','Nueva meta','plus','ghost compact'):btn('edit','Editar meta','edit','ghost compact')}${g.shared&&g.owner!==me?'':ico('new','plus','Nueva meta')}</div></div>
 ${broken||memory?'<div class="notice spaced">'+(broken?'Hay datos que no se pudieron leer. Entra a Ajustes para recuperar tu archivo.':'Este navegador bloquea el guardado. Tus cambios solo duran esta sesión. Guarda una copia antes de cerrar.')+'</div>':''}
 ${tab==='home'?home(g,p):tab==='plan'?planView(g.shared&&view==='mine'?mine(g):g,g.shared&&view==='mine'?myPlan(g):p):historyView(g,p)}
-<div class="hint foot">${ic(g.shared?'duo':'lock',15)}${g.shared?'Meta compartida':'Meta personal'} · MXN <button class="green" data-a="settings">Respaldos</button></div>`;
+<div class="hint foot">${ic(g.shared?'duo':'lock',15)}${g.shared?'Meta compartida':'Meta personal'} · MXN <button class="link" data-a="compare">Comparar con el banco</button></div>`;
 if(tab==='home')plot(g,p);if(tab==='plan')schedule();if(tab==='log')renderLog();
 }
 function home(g,p){
@@ -595,7 +674,96 @@ return `<div class="grid"><section class="card"><div class="between spaced"><h2>
 <aside class="card stack aside first"><div class="kpi"><small>Total ahorrado</small><strong class="number balance">${fmt(p.total)}</strong></div><div class="two"><div class="kpi"><small>Aportaciones</small><b class="green">${fmt(ins)}</b></div><div class="kpi"><small>Retiros</small><b class="amber">${fmt(ins+g.initial-p.total)}</b></div></div>${g.initial?'<small>Saldo inicial · '+fmt(g.initial)+'</small>':''}<div class="two">${btn('deposit','Aportar','plus')}${btn('withdraw','Retirar','minus','ghost')}</div><small>Toca un movimiento para corregirlo o eliminarlo.</small></aside></div>`
 }
 function renderLog(){let a=moves(current()),rs=a.filter(t=>(filterType==='all'||(filterType==='in'?t.v>0&&t.id!=='initial':t.v<0))&&[t.d,date(t.d,true,true),date(t.d,true),t.note,t.v<0?'retiro':'aportación',world.person[t.who||me],Math.abs(t.v)/100,money(t.v)].join(' ').toLowerCase().includes(search.toLowerCase().trim()));$('results').innerHTML=rs.slice(0,showN).map(item).join('')+(rs.length>showN?btn('more','Mostrar más','','soft wide'):rs.length?'':a.length?'<p class="empty">Sin coincidencias</p>':empty())}
-function goals(){modal(isShared()?'Metas en pareja':'Mis metas',`<div>${isDemo()?'':'<div class="info spaced">Total en este espacio <div class="number">'+fmt(db.goals.reduce((a,x)=>a+sum(x),0))+'</div></div>'}${isDemo()?'<p class="muted">El viaje es un ejemplo. Crea tu meta para empezar con tus propias cifras.</p>':db.goals.map(g=>`<button class="choose ${db.active===g.id?'active':''}" data-a="select:${g.id}" type="button"><span class="ico iconbg">${ic(g.symbol)}</span><span class="grow"><span class="cut" style="display:block">${esc(g.name)}</span><small>${fmt(sum(g))} de ${fmt(g.target)}</small></span><b>${plan(g).pct}%</b></button>`).join('')}</div>${btn('new',isDemo()?'Crear mi meta':'Agregar meta','plus')}${isDemo()?btn('import','Importar respaldo','upload','ghost'):''}`)}
+let boardFilter='',boardOrder='due';
+function openBoard(){
+ boardFilter='';view='mine';pastMode=false;go('board')
+}
+function dashboard(){
+ const joint=isShared(),items=db.goals.map(g=>{
+  const p=myPlan(g),total=sum(g);
+  return {g,total,p,pct:Math.min(100,Math.floor(total*100/g.target)),done:total>=g.target,
+   month:p.late?0:p.future.reduce((v,r)=>v+(r.d.slice(0,7)===today.slice(0,7)?r.due:0),0)}
+ });
+ const total=items.reduce((v,x)=>v+x.total,0),monthLeft=items.reduce((v,x)=>v+x.month,0);
+ const expired=items.some(x=>x.p.late),count=items.length;
+ if(count<5)boardFilter='';
+ $('nav').innerHTML='';
+ $('main').innerHTML=switcher()+
+ `<section class="card hero panorama">${art(false)}
+ <div class="lead"><div class="label">${joint?'Ahorrado entre los dos':'Total ahorrado'}</div>
+ <div class="number fit ${total>=100000000&&!hiddenMoney?'longSum':''}">${fmt(total)}</div>
+ <button class="balanceBtn" data-a="compare">${ic('bank',17)}Comparar con el banco</button></div>
+ <div class="monthInfo"><span>Te falta aportar en ${longMonths[dt(today).getMonth()]}</span><b class="number fit">${fmt(monthLeft)}</b></div>
+ </section>
+ ${expired?'<p class="small amber lateHint">El cálculo del mes excluye metas con el plazo vencido.</p>':''}
+ <div class="between groupTitle"><h1>${joint?'Metas en pareja':'Mis metas'} <span>${count}</span></h1>${btn('new','Nueva meta','plus','primary compact')}</div>
+ ${count>=5?'<div class="boardTools"><input id="findGoal" type="search" aria-label="Buscar una meta" autocomplete="off" placeholder="Buscar meta" value="'+esc(boardFilter)+'"><select aria-label="Ordenar metas" id="orderGoals"><option value="due">Próximo aporte</option><option value="progress">Mayor avance</option><option value="alpha">Nombre A–Z</option></select></div>':''}
+ <div id="overview"></div><div class="hint foot">${ic(joint?'duo':'lock',15)}${joint?'Avance de ambos · Próximos aportes tuyos':'Metas personales · MXN'}</div>`;
+ function paint(){
+  const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const list=items.filter(x=>clean(x.g.name).includes(clean(boardFilter)));
+  const due=x=>x.p.late?x.g.end:x.p.next?.d||'9999';
+  const order=count<5?'due':boardOrder;
+  list.sort((a,b)=>Number(a.done)-Number(b.done)||(order==='progress'?b.pct-a.pct:order==='alpha'?a.g.name.localeCompare(b.g.name,'es'):due(a).localeCompare(due(b))));
+  const cards=list.map(({g,total,p,pct,done})=>{
+   const n=p.next,soon=n&&(n.d===today||n.d===shift(today,1));
+   const line=done?'Meta cumplida':!p.left?'Tu parte está cubierta':p.late?'Plazo vencido · '+date(g.end,true):
+    (joint?'Te toca aportar':'Aporta')+' <b>'+fmt(n.due)+'</b> '+(soon?when(n.d).toLowerCase():'el '+date(n.d,n.d.slice(0,4)!==today.slice(0,4)));
+   return `<article class="goalTile ${done?'reached':''}" data-kind="${g.symbol}">
+    <button type="button" class="tileOpen" data-a="select:${g.id}">
+     <span class="tileHead"><span class="ico iconbg">${ic(g.symbol,21)}</span><span class="tileName fit">${esc(g.name)}</span><span class="pct">${pct}%</span></span>
+     <span class="tileTrack"><span style="width:${pct}%"></span></span>
+     <span class="tileAmount fit"><b>${fmt(total)}</b> de ${fmt(g.target)}</span>
+     <span class="tileDue fit ${p.late?'amber':soon||!p.left?'green':''}">${ic(done||!p.left?'check':p.late?'time':'plan',16)}<span>${line}</span></span>
+    </button>
+    ${done?'':'<button type="button" class="quick" aria-label="Aportar a '+esc(g.name)+'" data-a="quick:'+g.id+'">'+ic('plus',20)+'</button>'}
+   </article>`
+  });
+  $('overview').innerHTML=cards.join('')||'<div class="card empty">No hay metas con ese nombre.'+btn('clearFind','Ver todas','','link')+'</div>'
+ }
+ if($('findGoal')){
+  $('findGoal').oninput=e=>{boardFilter=e.target.value;paint()};
+  $('orderGoals').value=boardOrder;$('orderGoals').onchange=e=>{boardOrder=e.target.value;paint()}
+ }
+ paint()
+}
+function compareBalance(){
+ if(hiddenMoney)return toast('Toca el ojo para mostrar los montos antes de comparar.');
+ const joint=isShared(),goalsNow=db.goals;
+ let both=false;
+ const selected=new Set(goalsNow.map(g=>g.id));
+ modal('Comparar con el banco',`
+  <p class="small">Escribe solo el dinero que tienes apartado para estas metas. Este dato se borra al cerrar la ventana.</p>
+  ${joint?'<div class="segment"><button type="button" id="myFunds">Solo lo mío</button><button type="button" id="allFunds">De ambos</button></div>':''}
+  <div class="reckon"><small id="balanceScope"></small><div class="number fit" id="bookAmount"></div>
+  ${goalsNow.length>1?'<details><summary id="pickedCount"></summary><div id="picked"></div></details>':'<div class="fit small">'+esc(goalsNow[0].name)+'</div>'}</div>
+  ${cash('bankValue','Saldo apartado en el banco','','0.00',false)}
+  <div class="info fit" role="status" id="comparison"></div>
+  <small>Aparta no se conecta al banco ni cambia los movimientos. Nunca ingreses claves ni números de cuenta.</small>
+  ${btn('close','Listo')}`);
+ const mineNow=new Map(goalsNow.map(g=>[g.id,joint?sum(mine(g)):sum(g)]));
+ const amount=g=>joint&&both?sum(g):mineNow.get(g.id);
+ function update(){
+  let total=goalsNow.reduce((v,g)=>v+(selected.has(g.id)?amount(g):0),0);
+  $('bookAmount').textContent=money(total);
+  $('balanceScope').textContent=joint?(both?'Registrado entre los dos':'Tu saldo en metas de pareja'):'Registrado en Mis metas';
+  if($('pickedCount'))$('pickedCount').textContent='Elegir metas · '+selected.size+' de '+goalsNow.length;
+  let raw=$('bankValue').value.trim(),bank=cents(raw,MAX*100),diff=bank-total;
+  $('comparison').textContent=!selected.size?'Selecciona al menos una meta.':!raw?'Aquí verás si los dos saldos coinciden.':!Number.isFinite(bank)?'Escribe un monto válido con hasta dos decimales.':!diff?'Los saldos coinciden.':(diff>0?'En el banco hay '+money(diff)+' más.':'En el banco hay '+money(-diff)+' menos.')+' Revisa depósitos y retiros antes de ajustar tus metas.'
+ }
+ function renderFunds(){
+  if(joint)for(const [key,active] of [['myFunds',!both],['allFunds',both]]){
+   $(key).classList.toggle('on',active);$(key).setAttribute('aria-pressed',String(active))
+  }
+  if($('picked')){
+   $('picked').innerHTML=goalsNow.map(g=>'<label class="pickFund"><input type="checkbox" value="'+g.id+'" '+(selected.has(g.id)?'checked':'')+'><span class="fit">'+esc(g.name)+'</span><span class="fit">'+money(amount(g))+'</span></label>').join('');
+   $('picked').onchange=e=>{const el=e.target;if(el.checked)selected.add(el.value);else selected.delete(el.value);update()}
+  }
+  update()
+ }
+ if(joint){$('myFunds').onclick=()=>{both=false;renderFunds()};$('allFunds').onclick=()=>{both=true;renderFunds()}}
+ $('bankValue').oninput=update;renderFunds()
+}
 function cash(id,label,n='',hint='0.00',required=true){return `<label>${label}<div class="cash"><span>$</span><input inputmode="decimal" autocomplete="off" id="${id}" placeholder="${hint}" ${required?'required':''} maxlength="18" value="${n===''?'':n/100}"><span class="tiny">MXN</span></div></label>`}
 function field(id,label,d,min='1900-01-01',max='2199-12-31'){return `<label>${label}<input type="date" id="${id}" required value="${d}" min="${min}" max="${max}"></label>`}
 function frequency(f){return '<label>Frecuencia<select id="freq">'+Object.entries(freqs).map(([k,t])=>'<option value="'+k+'" '+(f===k?'selected':'')+'>'+t+(k==='q'?' · 15 y fin de mes':'')+'</option>').join('')+'</select></label>'}
@@ -636,7 +804,7 @@ ${submit(edit?'Guardar cambios':'Crear mi plan')}
 ${edit?btn('remove','Eliminar meta','','danger ghost'):''}`,()=>{
 if(!$('name').value.trim())throw Error('Dale un nombre a tu meta.');
 let x=read(),next={...db,goals:edit?db.goals.map(y=>y.id===x.id?x:y):[...db.goals,x],active:x.id};
-tab='home';finish(next,edit?'Meta actualizada':'Tu plan está listo');window.scrollTo(0,0)
+tab=!edit&&next.goals.length>1?'board':'home';if(!edit)boardFilter='';finish(next,edit?'Meta actualizada':'Tu plan está listo');window.scrollTo(0,0)
 });
 $('form').classList.add('goalsEditor');
 $('form').addEventListener('invalid',e=>{let section=e.target.closest('details');if(section)section.open=true},true);
@@ -708,7 +876,7 @@ $('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)ret
 let data=validate(JSON.parse(await f.text()));if(!data.goals.length)throw Error('No hay metas en ese archivo.');
 if(isShared()||data.goals.some(x=>x.shared))throw Error('Usa únicamente un respaldo personal en Mis metas.');
 let fresh=data.goals.map(g=>({...g,shared:false,owner:me,part:100,id:uid(),tx:g.tx.map(t=>({...t,who:me}))}));
-confirmAction('Importar metas personales','Se agregarán '+fresh.length+' metas. Si ya las importaste, se duplicarán.','Agregar metas',()=>{tab='home';finish({version:1,goals:db.goals.concat(fresh),active:fresh[0].id},'Metas importadas')})
+confirmAction('Importar metas personales','Se agregarán '+fresh.length+' metas. Si ya las importaste, se duplicarán.','Agregar metas',()=>{tab='auto';finish({version:1,goals:db.goals.concat(fresh),active:fresh[0].id},'Metas importadas')})
 }catch(err){fail(err instanceof SyntaxError?'Selecciona un respaldo JSON de Aparta.':err.message)}};
 function action(key){if(writing)return;
 if(key==='leaveLink'){clearLink();return session?gate():welcome()}if(key==='device')return openDevice();if(key==='login')return login();
@@ -716,17 +884,21 @@ if(key==='reload')return location.reload();
 if(onDevice&&['pair','shared','join','invite','refresh'].includes(key))return duoSettings();if(key==='logout')return authApi.signOut(auth).catch(()=>fail('No se pudo cerrar la sesión.'));
 if(!world||world.gate){if(['refresh','join','request'].includes(key))return duoActions(key);return}
 let [a,id]=key.split(':'),g=current(),demoMode=isDemo();
+if(a==='home'&&tab==='board')return openBoard();
 if(['home','plan','log'].includes(a)){pastMode=false;return go(a)}
 if(demoMode&&['deposit','edit','withdraw','tx','delete','remove'].includes(a))return goalForm();
 switch(a){
 case 'close':return closeModal();
 case 'mask':hiddenMoney=!hiddenMoney;return draw();
 case 'settings':return settings();
-case 'goals':return goals();
-case 'select':save({...db,active:id});return go('home');
+case 'goals':return openBoard();
+case 'compare':return compareBalance();
+case 'clearFind':return openBoard();
+case 'quick':if(!db.goals.some(x=>x.id===id))return;save({...db,active:id});return movement();
+case 'select':view='mine';pastMode=false;save({...db,active:id});return go('home');
 case 'new':return goalForm();
 case 'edit':return goalForm(true);
-case 'remove':return confirmAction('Eliminar meta','Se eliminará “'+esc(g.name)+'” y todo su historial.','Eliminar meta',()=>{let arr=db.goals.filter(x=>x.id!==g.id);tab='home';finish({...db,goals:arr,active:arr[0]?.id||''},'Meta eliminada')});
+case 'remove':return confirmAction('Eliminar meta','Se eliminará “'+esc(g.name)+'” y todo su historial.','Eliminar meta',()=>{let arr=db.goals.filter(x=>x.id!==g.id);tab='auto';finish({...db,goals:arr,active:arr[0]?.id||''},'Meta eliminada')});
 case 'deposit':return movement();
 case 'withdraw':return movement(-1);
 case 'tx':return movement(1,id);
@@ -741,7 +913,7 @@ case 'csv':return csv();
 case 'backup':return download('Aparta-respaldo-'+today+'.json',JSON.stringify(db,null,2),'application/json');
 case 'recover':download('Aparta-recuperar.json',raw,'application/json');return confirmAction('Recuperación','Comprueba que descargaste la copia de tus datos dañados. Si ya la tienes, puedes habilitar la restauración de otro respaldo.','Habilitar restauración',()=>{broken=false;settings()});
 case 'import':return $('file').click();
-case 'undo':if(undo&&space===undo.space){let prev=undo.data;tab='home';finish(prev,'Cambio deshecho',false)}return;
+case 'undo':if(undo&&space===undo.space){let prev=undo.data;if(tab!=='board')tab='home';finish(prev,'Cambio deshecho',false)}return;
 default:return duoActions(a);
 }}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();try{action(b.dataset.a)}catch(err){fail(err.message)}});
@@ -749,6 +921,6 @@ document.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target
 $('close').innerHTML=ic('close',20);
 window.addEventListener('focus',()=>{if(onDevice&&!$('modal').open&&today!==dayMX()){today=dayMX();draw()}});
 window.addEventListener('resize',()=>{if(world&&!world.gate&&!isDemo()&&tab==='home')plot(current(),plan(current()))});
-$('modal').addEventListener('cancel',e=>{if(writing)e.preventDefault()});
+$('modal').addEventListener('cancel',e=>{e.preventDefault();if(!writing)closeModal()});
 boot();
 </script></body></html>
