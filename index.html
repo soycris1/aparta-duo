@@ -127,6 +127,31 @@ nav:empty{display:none}
 }
 @media(max-width:370px){.groupTitle h1{font-size:1.04rem}.groupTitle .btn{padding:9px}.groupTitle svg{display:none}.boardTools{grid-template-columns:1fr 154px}}
 
+.binRow{display:grid;gap:6px;padding:14px 16px;border-radius:16px;border:1px solid var(--line)}
+.binRow button{min-height:44px;margin-top:4px}
+.secret{font:1rem/1.5 monospace;resize:none;width:100%;padding:12px;overflow-wrap:anywhere;color:var(--ink);border-radius:14px;background:var(--mint);border:1px solid var(--line)}
+#form details .stack{margin-top:10px;gap:10px}
+#form .notice{overflow-wrap:anywhere}
+#form .small,#form small{line-height:1.5}
+.cipherNotice{margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cipherNotice button{min-height:40px}
+.portrait{width:33px;height:33px;background:#daefe6;color:#04634d;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;font-size:.94rem;font-weight:700;flex:none}
+.portrait.apricot{color:#8a4218;background:#ffebdb}
+.portrait img{width:100%;height:100%;object-fit:cover}
+.portrait.large{width:70px;height:70px;font-size:1.6rem}
+.picTools{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;position:relative}
+.picTools label{cursor:pointer}
+.pickInput{position:absolute;width:1px;height:1px;opacity:0}
+.picTools:focus-within label{text-decoration:underline}
+.partnerInfo{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.jointIdentity{display:flex;gap:10px;text-align:left;align-items:center;font-size:1.08rem;letter-spacing:-.02em;margin:9px 0;max-width:100%;min-height:44px}
+.jointIdentity b{min-width:0}
+.jointIdentity>svg{color:var(--green)}
+.faces{display:flex;flex:none}
+.faces .portrait{border:2px solid var(--bg);height:36px;width:36px}
+.faces .portrait+.portrait{margin-left:-8px}
+@media(max-width:430px){.tools.row{gap:2px}.jointIdentity{margin:2px 0 9px;font-size:1rem}.groupTitle h1{font-size:1.09rem}.portrait.large{width:60px;height:60px}}
+@media(max-width:355px){.brand em{display:none}.head .tools .ico{width:34px}}
 </style>
 </head>
 <body>
@@ -138,7 +163,7 @@ nav:empty{display:none}
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const paths={bank:'M3 9h18L12 3 3 9Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',duo:'M14 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm5-3a4 4 0 0 1 0 7m5 9v-2a4 4 0 0 0-4-4',
+const paths={bin:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',bank:'M3 9h18L12 3 3 9Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',duo:'M14 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm5-3a4 4 0 0 1 0 7m5 9v-2a4 4 0 0 0-4-4',
 home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
 plan:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2',
 log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',eye:'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',blind:'m3 3 18 18M9 5.5Q17 3 22 12l-3 4M6 7q-3 2-4 5 5 10 15 6m-7-8q-3 5 4 4',
@@ -231,38 +256,237 @@ ok(validDate(g.start)&&validDate(g.first)&&validDate(g.end)&&g.start<=today&&g.f
 ok(Array.isArray(g.tx)&&g.tx.length<=50000);let bal=g.initial,tids=new Set();
 for(let t of sorted(g)){ok(id(t.id)&&t.id!=='initial'&&!tids.has(t.id)&&typeof t.v==='number'&&amount(Math.abs(t.v))&&t.v!==0&&validDate(t.d)&&t.d<=today&&t.d>=g.start&&typeof t.note==='string'&&t.note.length<=120);tids.add(t.id);bal+=t.v;ok(bal>=0,'Ese cambio dejaría un saldo negativo. Revisa el monto y la fecha del retiro.');ok(bal<=MAX,'El saldo máximo por meta es de $999,999,999.99.')}
 }ok(!db.goals.length||ids.has(db.active));return db}
-const ONLINE=true;
-const localKey='aparta.duo.device.v1';
-let onDevice=false,lastSeen=null;
-function deviceView(saveGoals){
- let content;
- try{content=localStorage.getItem(localKey)}catch{throw Error('El navegador bloquea el guardado local. Prueba en una ventana normal.')}
- if(saveGoals&&content!==lastSeen)throw Error('Tus metas cambiaron en otra pestaña. Vuelve al inicio y abre el modo local otra vez.');
- const goals=saveGoals||JSON.parse(content||'[]');
- today=dayMX();
- validate({goals,version:1,active:goals[0]?.id||''});
- if(saveGoals){content=JSON.stringify(goals);try{localStorage.setItem(localKey,content)}catch{throw Error('No se guardó el cambio. Revisa el espacio de tu navegador.')}}
- lastSeen=content;
- return {privateGoals:goals,sharedGoals:[],person:{a:'Yo',b:'Pareja'},me:'a',mail:'',linked:false,sv:'0:0',pv:0,pairVersion:'local',today}
+
+// The app stops offering recovery after 30 days. A later successful write by
+// each account omits expired entries from its own Firebase record.
+const recoverable=timestamp=>Number.isSafeInteger(timestamp)&&timestamp>0&&Date.now()<timestamp+30*86400000;
+const expireDate=t=>new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'America/Mexico_City'}).format(new Date(t+30*86400000));
+function unpack(record){
+ if(!record)return null;
+ const data=JSON.parse(record.body);
+ if(data?.apartaVersion===2)return {...record,body:JSON.stringify(data.payload)};
+ return record
 }
-function openDevice(){
- try{const w=deviceView();onDevice=true;space='private';tab='home';undo=null;closeModal();setWorld(w)}catch(e){fail(e.message)}
+function splitStore(list,joint){
+ const goals=[],bin=[],removed=[],ids=new Set();
+ for(const original of list){
+  if(ids.has(original.id))throw Error('Hay metas repetidas. No se modificó tu información.');
+  ids.add(original.id);
+  const {removedAt,...g}=original;
+  if(removedAt&&!recoverable(removedAt))continue;
+  const tx=[];
+  for(const row of g.tx){
+   const {removedAt:when,...t}=row;
+   if(when&&(!/^[a-zA-Z0-9-]{1,60}$/.test(t.id)||typeof t.id!=='string'||!Number.isSafeInteger(t.v)||typeof t.note!=='string'))throw Error('Hay un movimiento incompleto en la papelera.');
+   if(!when)tx.push(t);
+   else if(recoverable(when))removed.push({gid:g.id,when,t})
+  }
+  const goal={...g,shared:joint,tx};
+  if(removedAt){
+   validate({goals:[goal],version:1,active:goal.id});
+   bin.push({when:removedAt,g:goal})
+  }else goals.push(goal)
+ }
+ validate({goals,version:1,active:goals[0]?.id||''});
+ return {goals,bin,removed}
+}
+function mergeStore(store){
+ const extra=new Map();
+ for(const {gid,t,when} of store.removed){
+  if(!recoverable(when))continue;
+  if(!extra.has(gid))extra.set(gid,[]);
+  extra.get(gid).push({...t,removedAt:when})
+ }
+ return [...store.goals,...store.bin.filter(x=>recoverable(x.when)).map(x=>({...x.g,removedAt:x.when}))].map(g=>({...g,tx:g.tx.concat(extra.get(g.id)||[])}))
+}
+function serializeStore(store,joint,actor,photo=''){
+ const all=mergeStore(store),payload=joint?portion(all,actor):all;
+ if(joint&&safePhoto(photo))payload.photo=photo;
+ return JSON.stringify({apartaVersion:2,payload})
+}
+function checkUpdate(previous,next,actor,joint){
+ const full=mergeStore(next),before=mergeStore(previous);
+ const byId=new Map(full.map(g=>[g.id,g]));
+ if(byId.size!==full.length)throw Error('Una meta ya existe.');
+ for(const g of before){
+  const after=byId.get(g.id);
+  if(!after)throw Error('No se puede eliminar una meta sin pasar por la papelera.');
+  if(joint&&g.owner!==actor&&after.removedAt!==g.removedAt)throw Error('Solo quien creó la meta puede moverla o recuperarla.');
+  if(joint&&g.owner!==after.owner)throw Error('No puedes cambiar la autoría de una meta.');
+ }
+}
+function archiveGoal(g){
+ if(isShared()&&g.owner!==me)return fail('Solo quien creó la meta puede moverla.');
+ confirmAction('Mover a la papelera','“'+esc(g.name)+'” dejará de contar en el total'+(isShared()?' de ambos':'')+'. Tendrás 30 días para recuperar la meta y sus movimientos.','Mover a la papelera',()=>{
+  const goals=db.goals.filter(x=>x.id!==g.id);
+  tab='auto';
+  finish({...db,goals,active:goals[0]?.id||'',bin:db.bin.concat([{when:Date.now(),g}])},'Meta en la papelera')
+ })
+}
+function archiveMove(g,id){
+ const t=g.tx.find(x=>x.id===id);
+ if(!t||(g.shared&&t.who!==me))return fail('Solo puedes mover tus propios movimientos.');
+ confirmAction('Mover a la papelera','Se ajustará el saldo de “'+esc(g.name)+'”. Puedes recuperar el movimiento durante 30 días.','Mover a la papelera',()=>{
+  const updated={...g,tx:g.tx.filter(x=>x.id!==id)};
+  finish({...db,goals:db.goals.map(x=>x.id===g.id?updated:x),removed:db.removed.concat([{gid:g.id,t,when:Date.now()}])},'Movimiento en la papelera')
+ })
+}
+function trashRows(){
+ return [...db.bin,...db.removed.filter(x=>db.goals.some(g=>g.id===x.gid)&&(!isShared()||x.t.who===me))].filter(x=>recoverable(x.when)).sort((a,b)=>b.when-a.when)
+}
+function trash(){
+ const rows=trashRows();
+ const items=rows.map(x=>{
+  const g=x.g||db.goals.find(y=>y.id===x.gid),can=!x.g||!isShared()||g.owner===me;
+  return '<article class="binRow"><b class="fit">'+esc(g.name)+'</b><span class="small">'+(x.g?'Meta · '+fmt(sum(g)):(x.t.v>0?'Aportación':'Retiro')+' · '+fmt(Math.abs(x.t.v))+' · '+date(x.t.d,true))+'</span><small>Recuperable hasta el '+esc(expireDate(x.when))+' (CDMX)</small>'+
+   (can?btn((x.g?'restoreGoal:':'restoreTx:')+g.id+(x.t?':'+x.t.id:''),'Restaurar','','soft compact'):'<small>La persona que creó esta meta puede restaurarla.</small>')+'</article>'
+ }).join('');
+ modal('Papelera · '+scopeName(space),'<p class="small">Tienes 30 días para recuperar una meta o un movimiento. Después ya no aparecerá aquí.</p>'+
+  (items||'<p class="info">Tu papelera está vacía.</p>')+'<details><summary>¿Qué pasa al vencer el plazo?</summary><p>La app deja de ofrecer la recuperación. Los registros vencidos se omiten cuando cada cuenta vuelve a guardar cambios en ese espacio.</p></details>'+btn('close','Listo','','ghost'))
+}
+function restoreGoal(id){
+ const x=db.bin.find(x=>x.g.id===id);
+ if(!x||!recoverable(x.when))return fail('Terminó el plazo de recuperación.');
+ if(isShared()&&x.g.owner!==me)return fail('Solo quien creó esta meta puede recuperarla.');
+ const next={...db,active:id,bin:db.bin.filter(y=>y!==x),goals:db.goals.concat(x.g)};
+ tab=next.goals.length>1?'board':'home';boardFilter='';
+ return finish(next,'Meta e historial recuperados',false)
+}
+function restoreTx(gid,id){
+ const g=db.goals.find(x=>x.id===gid),x=db.removed.find(x=>x.gid===gid&&x.t.id===id);
+ if(!g||!x||!recoverable(x.when))return fail('Revisa el plazo y recupera primero la meta.');
+ if(isShared()&&x.t.who!==me)return fail('Solo puedes restaurar tus movimientos.');
+ if(x.t.d<g.start)return fail('Ajusta primero la fecha de inicio de la meta para incluir este movimiento.');
+ const tx=g.tx.concat(x.t);
+ return finish({...db,removed:db.removed.filter(y=>y!==x),goals:db.goals.map(y=>y===g?{...g,tx}:y)},'Movimiento recuperado',false)
+}
+// Only the unlocked page holds non-extractable keys. The key text is never saved to Firebase.
+let vaultKeys={private:null,shared:null};
+const keyLabel=s=>s==='shared'?'AD1-D-':'AD1-P-';
+const scopeName=s=>s==='shared'?'En pareja':'Mis metas';
+const encrypted=record=>typeof record?.body==='string'&&record.body.startsWith('AD1.');
+const encode64=bytes=>{
+ let text='';
+ for(let j=0;j<bytes.length;j+=16384)text+=String.fromCharCode(...bytes.subarray(j,j+16384));
+ return btoa(text).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+};
+const decode64=text=>Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+function generateSecret(s){
+ if(!crypto.subtle)throw Error('Actualiza tu navegador para usar el cifrado.');
+ return keyLabel(s)+encode64(crypto.getRandomValues(new Uint8Array(32)))
+}
+async function openKey(s,rawKey){
+ const label=keyLabel(s);
+ if(!crypto.subtle)throw Error('Este navegador no admite el cifrado de Aparta.');
+ if(!rawKey.startsWith(label)||!/^[a-zA-Z0-9_-]{43}$/.test(rawKey.slice(label.length)))throw Error('Usa la clave completa de «'+scopeName(s)+'».');
+ const bytes=decode64(rawKey.slice(label.length));
+ if(bytes.length!==32||label+encode64(bytes)!==rawKey)throw Error('Revisa la clave que pegaste.');
+ try{return await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt'])}finally{bytes.fill(0)}
+}
+const cipherParams=(iv,path,rev)=>({name:'AES-GCM',iv,tagLength:128,additionalData:new TextEncoder().encode(JSON.stringify(['aparta-duo',1,path,rev]))});
+async function seal(text,key,path,rev){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const body=await crypto.subtle.encrypt(cipherParams(iv,path,rev),key,new TextEncoder().encode(text));
+ return 'AD1.'+encode64(iv)+'.'+encode64(new Uint8Array(body))
+}
+async function unseal(record,key,path){
+ if(!encrypted(record))return record;
+ const fields=record.body.split('.');
+ if(!key||fields.length!==3)throw Error('Clave pendiente');
+ const iv=decode64(fields[1]);
+ if(iv.length!==12)throw Error('Formato desconocido');
+ const plain=await crypto.subtle.decrypt(cipherParams(iv,path,record.rev),key,decode64(fields[2]));
+ return {body:new TextDecoder('utf-8',{fatal:true}).decode(plain),rev:record.rev}
+}
+async function openRecords(u,priv,shared,keys){
+ const flags={private:encrypted(priv),shared:encrypted(shared?.a)||encrypted(shared?.b)};
+ const locked={private:false,shared:false};
+ const pending=flags.shared&&['a','b'].some(r=>shared?.[r]?.body&&!encrypted(shared[r]));
+ try{priv=await unseal(priv,keys.private,'private/'+u.uid)}catch{locked.private=true;priv=null}
+ if(flags.shared){
+  try{shared={a:await unseal(shared.a,keys.shared,'shared/a'),b:await unseal(shared.b,keys.shared,'shared/b')}}
+  catch{locked.shared=true;shared=null}
+ }
+ return {priv,shared,flags,locked,pending}
+}
+function lockSpace(){
+ const keySpace=space;
+ vaultKeys[keySpace]=null;
+ const empty={goals:[],bin:[],removed:[]};if(keySpace==='shared')world.pics={a:'',b:''};
+ world={...world,[keySpace+'Goals']:[],[keySpace+'Store']:empty,locked:{...world.locked,[keySpace]:true}};
+ chosen[keySpace]='';epoch++;undo=null;tab='home';boardFilter='';search='';$('toast').hidden=true;
+ closeModal();setWorld(world)
+}
+function lockView(){
+ return '<section class="card stack welcome"><h1>'+scopeName(space)+'</h1><p>Este espacio está cifrado. Usa '+(isShared()?'la clave que comparten los dos.':'tu clave personal.')+'</p>'+btn('unlock','Desbloquear','lock')+'<small>La clave se necesita al volver a abrir la app. El otro espacio funciona por separado.</small></section>'
+}
+function askKey(){
+ const s=space,u=session;
+ modal('Desbloquear '+scopeName(s),'<label>Clave '+(s==='shared'?'de pareja':'personal')+'<input id="unlockInput" type="password" required autocomplete="off" maxlength="60" placeholder="'+keyLabel(s)+'…"></label>'+submit('Desbloquear')+'<small>Si perdiste la clave, revisa tu gestor de contraseñas.'+(s==='shared'?' También puedes pedírsela a tu pareja.':'')+'</small>',async()=>{
+  if(writing)return;
+  writing=true;epoch++;refreshStatus();document.body.classList.add('saving');
+  try{
+   const key=await openKey(s,$('unlockInput').value.trim());
+   if(u!==session)return;
+   const next=await readCloud(u,{},{...vaultKeys,[s]:key});
+   if(u!==session)return;
+   if(next.gate||next.locked[s]||!next.flags[s])throw Error('No se pudo abrir este espacio. Revisa la clave y la conexión.');
+   vaultKeys[s]=key;tab='auto';closeModal();setWorld(next)
+  }catch(e){if(u===session)fail(e.message||'No se pudo abrir este espacio.')}
+  finally{writing=false;document.body.classList.remove('saving');refreshStatus()}
+ })
+}
+function privacy(){
+ if(world.locked[space])return askKey();
+ const s=space,label=scopeName(s);
+ if(world.flags[s]){
+  const pending=isShared()&&world.pendingCipher;
+  return modal('Cifrado · '+label,(pending?'<p class="notice">Falta cifrar una parte del historial. '+(world.ownPlain?'Confirma el cifrado de tus datos con la clave que acabas de usar.':'Tu pareja debe desbloquear este espacio y confirmar el cifrado de su historial.')+'</p>':'<p class="info">Las metas, los movimientos y la papelera de este espacio están cifrados.</p>')+
+   (pending&&world.ownPlain?btn('sealMine','Cifrar mi parte','lock'):'')+
+   '<p class="small">Los datos de acceso, nombres visibles y permisos quedan fuera del cifrado. Los archivos descargados se leen sin clave.</p>'+btn('lockSpace','Bloquear ahora','lock','ghost'))
+ }
+ const allow=!isShared()||me==='a';
+ modal('Cifrado · '+label,'<p>Tu dispositivo cifrará las metas, los importes, las notas y la papelera de este espacio antes de enviarlos a Firebase.</p>'+
+ '<div class="notice">Guarda la clave en tu gestor de contraseñas. Si la pierdes, no podremos recuperar los datos. Iniciar sesión con Google no basta.</div>'+
+ (isShared()?'<p>'+(allow?'Actívalo de común acuerdo. Tendrás que darle a tu pareja esta clave por separado y cada quien cifrará su parte.':'La cuenta titular genera la clave de pareja. Pídesela cuando active el cifrado.')+'</p>':'<p>Esta clave es solo para ti. Nunca la compartas.</p>')+
+ '<small>Se pedirá al recargar o abrir de nuevo. Nombres, permisos y archivos exportados quedan fuera del cifrado. La foto pertenece al espacio de pareja. El cifrado no protege copias anteriores.</small>'+
+ (allow?btn('genKey','Generar clave','lock'):'')+btn('close','Cerrar','','ghost'))
+}
+function newKey(){
+ const s=space;
+ if(world.flags[s]||(isShared()&&me!=='a'))return;
+ const code=generateSecret(s);
+ modal('Guarda tu clave','<p>Guárdala en tu gestor de contraseñas como «Aparta · '+scopeName(s)+'». '+(isShared()?'Compártela únicamente con tu pareja.':'No la compartas con nadie.')+'</p>'+
+ '<textarea id="freshKey" class="secret" readonly rows="3" spellcheck="false" aria-label="Clave nueva">'+code+'</textarea>'+btn('copyKey','Copiar clave','','soft')+'<small id="keyStatus" role="status">Todavía no se ha cifrado nada.</small>'+submit('Ya la guardé, continuar'),()=>{
+   modal('Confirma tu clave','<label>Vuelve a pegar la clave de «'+scopeName(s)+'»<input id="confirmKey" type="password" required maxlength="60" autocomplete="off"></label><div class="notice">Sin ella perderás el acceso a este espacio. No hay recuperación por correo.'+(isShared()?' Ambos deberán usar la misma clave de pareja.':'')+'</div>'+submit('Activar cifrado')+btn('close','Cancelar','','ghost'),async()=>{
+    const original=session;
+    if($('confirmKey').value.trim()!==code)return fail('La clave no coincide. Cancela si necesitas generar otra.');
+    try{
+     const key=await openKey(s,code);
+     if(!writing&&original===session&&s===space&&$('confirmKey')&&$('modal').open)await enableCipher(key)
+    }catch(e){fail(e.message)}
+   })
+ })
+}
+function enableCipher(key){
+ if(!key||world.locked[space])return;
+ return write({op:'seal',shared:isShared(),key,rev:isShared()?world.sv:world.pv},'Se cifraron tus datos de «'+scopeName(space)+'»',db.active)
 }
 
-let me='a',space='shared',world=null,writing=false,reading=false,epoch=0,localState=null,connected=true,view='mine',chosen={private:'',shared:''};
+let me='a',space='shared',world=null,writing=false,reading=false,epoch=0,connected=true,view='mine',chosen={private:'',shared:''};
 const other=()=>me==='a'?'b':'a',nickname=k=>k===me?'Tú':world.person[k],isShared=()=>space==='shared';
-let db={version:1,goals:[],active:''},tmp=demo(),memory=false,broken=false,raw=null,tab='home',hiddenMoney=false,showN=20,filterType='all',search='',undo=null,timer;
+let db={version:1,goals:[],active:''},tmp=demo(),tab='home',hiddenMoney=false,showN=20,filterType='all',search='',undo=null,timer;
 const current=()=>db.goals.find(g=>g.id===db.active)||tmp,isDemo=()=>!db.goals.length,fmt=n=>hiddenMoney?'••••':money(n);
 function setWorld(w,active){
  const was=space,previousCount=db.goals.length,initial=!world||world.gate||world.mail!==w.mail;
  if(!w.gate&&joinKey)clearLink();
- if(w.gate){if(world?.gate&&world.pending&&!w.pending)w.closedRequest=true;world=w;db={version:1,goals:[],active:''};gate();return}
+ if(w.gate){undo=null;search='';boardFilter='';vaultKeys={private:null,shared:null};if(world?.gate&&world.pending&&!w.pending)w.closedRequest=true;world=w;db={version:1,goals:[],active:''};gate();return}
  if(world?.mail&&world.mail!==w.mail){chosen={private:'',shared:''};space='private';tab='home';search='';undo=null}if(!world||world.gate)space=(w.sharedGoals.length||(w.linked&&(world?.gate||w.me==='b')&&!w.privateGoals.length))?'shared':'private';
  if(w.today)today=w.today;if(w.paused)space='private';
- me=w.me;world=w;connected=true;
+ if(w.paused||w.locked.shared)vaultKeys.shared=null;if(w.locked.private)vaultKeys.private=null;me=w.me;world=w;connected=true;
  let goals=isShared()?w.sharedGoals:w.privateGoals;
  if(!w.paused&&!isShared()&&active==='@shared'){space='shared';goals=w.sharedGoals}
- let id=active||chosen[space];db={goals,version:1,active:goals.some(g=>g.id===id)?id:goals[0]?.id||''};
+ let id=active||chosen[space];db={...w[space+"Store"],goals,version:1,active:goals.some(g=>g.id===id)?id:goals[0]?.id||''};
  if(initial||(previousCount<2&&goals.length>1&&tab==='home'&&!active)||space!==was||active==='@shared'||(tab==='auto')||(!active&&db.goals.length&&!goals.some(g=>g.id===id))){
   boardFilter='';boardOrder='due';tab=goals.length>1?'board':'home';view='mine'
  }
@@ -278,13 +502,13 @@ function clearLink(){joinKey='';if(location.hash.startsWith('#invitar='))history
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#invitar='))location.reload()});
 const dayMX=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function welcome(msg='',retry=false){
- if(onDevice)return;
+
  $('tools').innerHTML=$('nav').innerHTML='';
  $('main').innerHTML=`<section class="intro"><div class="hero card">${art(false)}<h1>${joinKey?'Te invitaron a Aparta':'Tu plan de ahorro'}</h1><p>${joinKey?'Entra con Google para solicitar acceso.':'Elige una meta y descubre cuánto apartar cada mes.'}</p></div>
  <div class="stack">${msg?'<p role="alert" class="notice">'+esc(msg)+'</p>':''}
- ${joinKey?'':'<p>Con Google puedes guardar tu avance y ahorrar en pareja.</p>'}
+ ${joinKey?'':'<p>Inicia sesión para guardar tus metas y abrirlas en tus dispositivos.</p>'}
  ${retry?btn('reload','Reintentar'):btn('login','Continuar con Google')}
- ${joinKey?btn('leaveLink','Salir de la invitación','','ghost'):btn('device','Usar solo en este dispositivo','','ghost')}<small>${joinKey?'El enlace vence en 24 horas. Ábrelo en Safari o Chrome.':'En este modo tus metas se guardan en el navegador. Haz un respaldo antes de borrar sus datos.'}</small>
+ ${joinKey?btn('leaveLink','Salir de la invitación','','ghost')+'<small>El enlace vence en 24 horas. Ábrelo en Safari o Chrome.</small>':''}
  </div></section>`
 }
 async function login(){
@@ -293,7 +517,7 @@ async function login(){
  catch(e){if(!auth.currentUser)welcome(({'auth/popup-blocked':'Permite ventanas emergentes para esta página o abre el enlace en Safari o Chrome.','auth/popup-closed-by-user':'Se cerró el acceso de Google. Vuelve a intentar desde tu navegador.','auth/network-request-failed':'Revisa tu conexión e inténtalo otra vez.'})[e.code]||'No se pudo iniciar sesión. Abre el enlace en Safari o Chrome. '+(e.code||''))}
  finally{busyLogin=false}
 }
-function sessionChange(user){if(onDevice)return;
+function sessionChange(user){vaultKeys={private:null,shared:null};boardFilter='';
  epoch++;reading=false;session=user;world=null;undo=null;chosen={private:'',shared:''};space='private';tab='home';search='';view='mine';db={version:1,goals:[],active:''};
  closeModal();$('toast').hidden=true;$('tools').innerHTML=$('nav').innerHTML='';
  if(!user)return welcome();
@@ -313,10 +537,10 @@ async function loadFirebase(version){
  return Promise.all(['app','auth','database'].map(name=>import(sdk+name+'.js')));
 }
 async function boot(){
- $('main').innerHTML='<div class="card stack welcome"><h2>Abriendo Aparta…</h2><p>Conectando con Google.</p>'+(joinKey?'':btn('device','Usar solo en este dispositivo','','ghost'))+'</div>';
+ $('main').innerHTML='<div class="card stack welcome"><h2>Abriendo Aparta…</h2><p>Conectando con Google.</p></div>';
  try{
   const [appApi,aa,da]=await loadFirebase('13.5.1').catch(()=>loadFirebase('12.4.0'));
-  if(onDevice)return;
+
   authApi=aa;rtApi=da;
   const app=appApi.initializeApp(firebaseConfig);
   auth=aa.getAuth(app);auth.languageCode='es';rt=da.getDatabase(app);provider=new aa.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
@@ -346,7 +570,7 @@ function combine(raw){
 function portion(goals,role){
  return {defs:goals.filter(g=>g.owner===role).map(({tx,...def})=>def),moves:goals.map(g=>[g.id,g.tx.filter(t=>t.who===role)]).filter(x=>x[1].length)}
 }
-async function readCloud(u,q){
+async function readCloud(u,q,keys=vaultKeys){
  let member;
  try{member=await getValue('member')}catch(e){if(!denied(e))throw e;
   let pending=false;
@@ -359,9 +583,14 @@ async function readCloud(u,q){
  const pv=priv?.rev||0,sv=[shared?.a?.rev||0,shared?.b?.rev||0].join(':'),pairVersion=JSON.stringify([member?.uid,invite?.code,invite?.request?.uid,invite?.expires,paused,names]),day=dayMX();
  if(q.me===actor&&q.pv===pv&&q.sv===sv&&q.pairVersion===pairVersion&&q.today===day)return {same:true};
  today=day;
- const privateGoals=JSON.parse(priv?.body||'[]'),sharedGoals=combine(shared);
- for(const goals of [privateGoals,sharedGoals])validate({goals,version:1,active:goals[0]?.id||''});
- return {me:actor,mail:u.email,linked:!!member&&!paused,paused:!!paused,recipient:actor==='a'?member?.email||'':'',request:invite?.request||null,expires:invite?.expires,waiting:invite?.to||isLink(invite?.code),pending:invite?.code||'',today:day,person:{a:names?.a||'Titular',b:names?.b||'Pareja'},privateGoals,sharedGoals,pv,sv,pairVersion}
+ const opened=await openRecords(u,priv,shared,keys);
+ const privateStore=splitStore(JSON.parse(unpack(opened.priv)?.body||'[]'),false);
+ const sections={a:unpack(opened.shared?.a),b:unpack(opened.shared?.b)};
+ const pics=Object.fromEntries(['a','b'].map(k=>[k,safePhoto(JSON.parse(sections[k]?.body||'{}').photo)]));
+ const sharedStore=splitStore(combine(sections),true);
+ const privateGoals=privateStore.goals,sharedGoals=sharedStore.goals;
+
+ return {me:actor,mail:u.email,pics,hasNames:!!names?.a&&!!names?.b,savedName:!!names?.[actor],linked:!!member&&!paused,paused:!!paused,recipient:actor==='a'?member?.email||'':'',request:invite?.request||null,expires:invite?.expires,waiting:invite?.to||isLink(invite?.code),pending:invite?.code||'',today:day,person:{a:names?.a||'Titular',b:names?.b||'Pareja'},privateGoals,sharedGoals,privateStore,sharedStore,flags:opened.flags,locked:opened.locked,pendingCipher:opened.pending,ownPlain:!!shared?.[actor]?.body&&!encrypted(shared[actor]),pv,sv,pairVersion}
 }
 async function rpc(q){
  const u=session;if(!u||u!==auth.currentUser||(q.expected&&u.email!==q.expected))throw Error('Vuelve a entrar con tu cuenta.');
@@ -396,16 +625,39 @@ async function rpc(q){
      await put('invite',{to,code,expires:Date.now()+86400000});break
     }
     case 'cancel':await put('invite',null);break;
-    case 'pause':case 'resume':await put('paused',q.op==='pause');break;
+    case 'pause':case 'resume':if(me!=='a'||(!w.paused&&!w.linked))throw Error('Solo la cuenta titular puede cambiar el acceso.');await put('paused',q.op==='pause');break;
     case 'alias':await put('names/'+me,q.name);break;
-    case 'save':{
+    case 'profile':case 'seal':case 'save':{
      if(q.rev!==(q.shared?w.sv:w.pv))throw Error('CAMBIO');
      if(q.shared&&w.paused)throw Error('La colaboración está pausada.');
-     if(q.shared&&w.sharedGoals.some(g=>!q.goals.some(h=>h.id===g.id)&&(g.owner!==me||g.tx.some(t=>t.who!==me))))throw Error('No puedes eliminar una meta de la otra persona ni sus aportaciones.');
-     let rev=q.shared?Number(w.sv.split(':')[me==='a'?0:1]):w.pv;
-     const body=JSON.stringify(q.shared?portion(q.goals,me):q.goals);
-     if(body.length>1500000)throw Error('Demasiados datos. Guarda un respaldo y reduce el tamaño del historial.');
-     await put(q.shared?'shared/'+me:'private/'+u.uid,{body,rev:rev+1});break
+     const s=q.shared?'shared':'private',prior=w[s+'Store'];
+     if(w.locked[s]||world.locked[s])throw Error('Desbloquea este espacio para guardar.');
+     if(q.op==='seal'&&w.flags[s]&&!(q.shared&&w.ownPlain&&q.key===vaultKeys.shared))throw Error('CAMBIO');
+     if(q.op==='seal'&&q.shared&&!w.flags.shared&&me!=='a')throw Error('La cuenta titular inicia el cifrado.');
+     if(q.op!=='seal'&&w.flags.shared&&q.shared&&w.ownPlain)throw Error('En Ajustes confirma primero el cifrado de tu parte.');
+     if(q.op!=='seal'&&vaultKeys[s]&&!w.flags[s])throw Error('Revisa el estado del cifrado antes de guardar.');
+     const photo=q.op==='profile'?safePhoto(q.photo):w.pics[me];
+     const store=q.op!=='save'?prior:{goals:q.goals,bin:q.bin||[],removed:q.removed||[]};
+     if(q.op==='save'&&(prior.bin.length&&!q.bin||prior.removed.length&&!q.removed))throw Error('Actualiza la página para conservar la papelera.');
+     checkUpdate(prior,store,me,q.shared);
+     const rev=1+(q.shared?Number(w.sv.split(':')[me==='a'?0:1]):w.pv);
+     const path=q.shared?'shared/'+me:'private/'+u.uid;
+     let body=serializeStore(store,q.shared,me,photo);
+     if(q.op==='seal'||w.flags[s]){
+      const plain=body;
+      const key=q.op==='seal'?q.key:vaultKeys[s];
+      if(!key)throw Error('Desbloquea el espacio antes de guardar.');
+      body=await seal(body,key,path,rev);
+      if(await unseal({body,rev},key,path).then(x=>x.body)!==plain)throw Error('No se pudo verificar el cifrado. No se guardaron cambios.');
+     }
+     if(body.length>1500000)throw Error('El historial excede el espacio disponible. No se guardaron cambios.');
+     if(q.op==='profile'){
+      if(u!==session)throw Error('Cambió tu cuenta.');
+      await rtApi.update(dbRef('/'),{[path]:{body,rev},['names/'+me]:q.name});sent=true
+     }else await put(path,{body,rev});
+     if(u===session&&q.op==='seal')vaultKeys[s]=q.key;
+     break
+
     }
     default:throw Error('Operación no disponible.')
    }
@@ -421,10 +673,10 @@ async function rpc(q){
   throw e
  }
 }
-function statusText(){return !ONLINE?'Demo local':writing?'Guardando…':!connected?'Reintentar':reading?'Actualizando…':'Sincronizado'}
+function statusText(){return writing?'Guardando…':!connected?'Reintentar':reading?'Actualizando…':'Sincronizado'}
 function refreshStatus(){if($('sync')){$('sync').textContent=statusText();$('sync').classList.toggle('retry',!connected)}}
 async function pull(force=false){
- if(onDevice||!session||reading||writing||(!force&&(($('modal').open&&!$('manualLink'))||document.hidden||['search','findGoal','orderGoals'].includes(document.activeElement?.id)||(world?.gate&&!world.pending))))return;
+ if(!session||reading||writing||(!force&&(($('modal').open&&!$('manualLink'))||document.hidden||['search','findGoal','orderGoals'].includes(document.activeElement?.id)||(world?.gate&&!world.pending))))return;
  reading=true;refreshStatus();let i=epoch;
  try{
   const w=await rpc({op:'read',...(!force&&world?{pv:world.pv??-1,sv:world.sv??-1,me,pairVersion:world.pairVersion??-1,today}:{})});
@@ -455,7 +707,7 @@ async function write(q,msg,active,prev=null){
  try{
   let next;
   const original=session;
-  if(onDevice){if(q.op!=='save'||q.shared)throw Error('Inicia sesión para compartir.');next=deviceView(q.goals)}else next=await rpc({...q,pairVersion:world.pairVersion??0,expected:world.mail});
+  next=await rpc({...q,pairVersion:world.pairVersion??0,expected:world.mail});
   if(original!==session)return;
   if(q.op==='request'){clearLink();if(next.gate)next.pending=true}
    closeModal();setWorld(next,active);if(!next.code&&q.op!=='request')toast(msg,prev);
@@ -475,7 +727,7 @@ function finish(next,msg,rev=true){
  }
  let old=current(),ng=next.goals.find(x=>x.id===old.id);
  if(ng&&sum(ng)>sum(old)){let hit=[100,75,50,25].find(x=>plan(ng).pct>=x&&plan(old).pct<x);if(hit)msg=hit===100?'¡Meta cumplida!':'¡Ya alcanzaste el '+hit+'% de tu meta!'}
- return write({op:'save',shared:isShared(),rev:isShared()?world.sv:world.pv,goals:next.goals},msg,next.active,rev?{data:db,space}:null)
+ return write({op:'save',shared:isShared(),rev:isShared()?world.sv:world.pv,goals:next.goals,bin:next.bin||[],removed:next.removed||[]},msg,next.active,rev?{data:db,space}:null)
 }
 function change(g,msg){return finish({...db,goals:db.goals.map(x=>x.id===g.id?g:x)},msg)}
 function switchSpace(s){space=s;tab='auto';view='mine';undo=null;$('toast').hidden=true;closeModal();setWorld(world);window.scrollTo(0,0)}
@@ -490,16 +742,17 @@ function mine(g,k=me){
 }
 function myPlan(g,k=me){return plan(mine(g,k))}
 function switcher(){
- if(onDevice)return '<div class="between push"><b>Solo en este navegador</b>'+btn('reload','Volver al inicio','','ghost compact')+'</div>';
 
  return `<div class="switcher between"><div class="segment"><button class="${!isShared()?'on':''}" data-a="personal">${ic('lock',17)}Mis metas</button><button class="${isShared()?'on':''}" data-a="shared">${ic('duo',19)}En pareja</button></div>
- <div class="row"><button id="sync" class="link" data-a="${ONLINE?'refresh':'activate'}">${statusText()}</button>${btn('pair',!ONLINE?'Probar otra cuenta':world.paused?'Cuenta':world.linked?'Mi pareja':world.request?'Revisar solicitud':world.waiting?'Ver invitación':me==='a'?'Invitar':'Cuenta','duo','ghost compact')}</div></div>
- ${ONLINE&&world.paused?'<p class="notice push">La colaboración está pausada. Las metas personales siguen disponibles.</p>':''}`
+ <div class="row"><button id="sync" class="link" data-a="refresh">${statusText()}</button>${btn('pair',world.paused?'Cuenta':world.linked?'Mi pareja':world.request?'Revisar solicitud':world.waiting?'Ver invitación':me==='a'?'Invitar':'Cuenta','duo','ghost compact')}</div></div>
+ ${world.paused?'<p class="notice push">La colaboración está pausada. Las metas personales siguen disponibles.</p>':''}
+ ${jointIdentity()}
+ ${isShared()&&world.pendingCipher&&!world.locked.shared?'<div class="notice cipherNotice">Cifrado de pareja incompleto.'+btn('privacy','Revisar','lock','soft compact')+'</div>':''}`
 }
 function baseView(){
  const shared=isShared();
  const text=shared?'Acuerden cuánto pondrá cada quien y vean juntos el avance.':'Elige cuánto quieres juntar y para cuándo. Te diremos cuánto apartar.';
- return `<section class="firstgoal"><div class="card hero">${art(false)}<div><h1>${shared?'Ahorren juntos':'Tu primera meta'}</h1><p>${text}</p></div>${btn('new',shared?'Crear meta compartida':'Crear mi meta','plus','soft')}</div>${shared?'':btn('import','Ya tengo un respaldo','upload','link')}</section>`
+ return `<section class="firstgoal"><div class="card hero">${art(false)}<div><h1>${shared?'Ahorren juntos':'Tu primera meta'}</h1><p>${text}</p></div>${btn('new',shared?'Crear meta compartida':'Crear mi meta','plus','soft')}</div>${trashRows().length?btn('trash','Ver papelera','bin','link'):''}${!shared&&legacyLocal().length?btn('legacyData','Recuperar metas de este navegador','upload','link'):''}</section>`
 }
 function breakdown(g){
  let bar=sum(mine(g)),total=sum(g),pct=total?100*bar/total:fraction(g,me);
@@ -532,23 +785,144 @@ function pair(){
 function oldInvite(){
  modal('Enlace aún no disponible','<p>Firebase aún no permite crear enlaces. Puedes volver a intentarlo después o usar una invitación por correo.</p><label>Correo de Google de la otra persona<input type="email" id="recipient" maxlength="150" placeholder="nombre@gmail.com" required></label>'+submit('Generar invitación'),()=>duoActions('legacyInvite'))
 }
+function safePhoto(src){
+ return typeof src==='string'&&src.length<=64000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+={0,2}$/.test(src)?src:''
+}
+function avatar(role,src=world.pics[role],size=''){
+ const initial=Array.from(world.person[role].trim())[0]||'?';
+ return '<span aria-hidden="true" class="portrait '+size+' '+(role==='b'?'apricot':'')+'">'+(safePhoto(src)?'<img src="'+src+'" alt="">':esc(initial.toUpperCase()))+'</span>'
+}
+function profileButton(){
+ return '<button class="ico profileBtn" data-a="account" aria-label="Mi perfil" title="Mi perfil">'+avatar(me)+'</button>'
+}
+function jointTitle(){
+ return world.linked&&world.hasNames?'Metas de '+world.person.a+' y '+world.person.b:'Metas en pareja'
+}
+function jointIdentity(){
+ if(!isShared()||!world.linked)return '';
+ return '<button data-a="account" class="jointIdentity" aria-label="'+esc(jointTitle())+' · Mi perfil"><span class="faces">'+avatar('a')+avatar('b')+'</span><b class="fit">'+esc(world.hasNames?jointTitle():world.savedName?'Compartes con '+world.person[other()]:'Agrega tu nombre a En pareja')+'</b>'+ic('edit',15)+'</button>'
+}
+async function resizePortrait(file){
+ if(!file||file.size>12*1024*1024||!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type))throw Error('Elige una foto JPG, PNG, HEIC o WebP de hasta 12 MB.');
+ const img=new Image(),url=URL.createObjectURL(file);
+ try{
+  img.src=url;await img.decode();
+  const {naturalWidth:w,naturalHeight:h}=img;
+  const side=Math.min(w,h);
+  if(!side||w*h>60000000)throw Error();
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=160;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,160,160);
+  ctx.drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,160,160);
+  const image=safePhoto(canvas.toDataURL('image/jpeg',.8));
+  if(!image)throw Error();
+  return image
+ }catch{throw Error('No se pudo leer la foto. Prueba con una JPG más pequeña.')}
+ finally{URL.revokeObjectURL(url)}
+}
 function account(){
- let block=world.paused?'<div class="info">Colaboración pausada. Cada quien conserva sus metas personales.</div>'+(me==='a'?btn('resume','Reanudar con la misma cuenta'):''):
- world.linked?'<div class="info">Vinculación activa con <b>'+esc(world.person[other()])+'</b>. Ambos ven las metas de En pareja, incluidas sus notas.</div>'+(me==='a'?btn('pause','Pausar acceso compartido','','ghost danger'):''):
- btn('pair',world.request?'Revisar solicitud':world.waiting?'Ver invitación':'Invitar a una persona','duo');
- modal('Mi cuenta','<div class="small muted fit">'+esc(world.mail||'Perfil de demostración')+'</div><label>Tu nombre visible<input id="alias" required maxlength="30" value="'+esc(world.person[me])+'"></label>'+submit('Guardar nombre','soft')+block+btn('logout','Cerrar sesión','','ghost'),()=>{let n=$('alias').value.trim();if(!n)throw Error('Escribe un nombre.');write({op:'alias',name:n},'Nombre actualizado')})
+ const otherRole=other(),linked=world.linked||world.paused;
+ const blocked=world.paused||world.locked.shared||(world.pendingCipher&&world.ownPlain);
+ let pic=world.pics[me],busy=false;
+ const access=linked?
+ '<div class="partnerInfo"><small>'+(world.paused?'Acceso pausado':'Compartes «En pareja» con')+'</small><div class="row">'+avatar(otherRole)+'<div class="grow fit"><b>'+esc(world.person[otherRole])+'</b>'+(world.recipient?'<br><small>'+esc(world.recipient)+'</small>':'')+'</div></div><small>Las metas personales quedan separadas. Cada quien elige su nombre y foto.</small>'+
+ (me==='a'?(world.paused?btn('resume','Reanudar con esta cuenta','','ghost'):btn('pause','Pausar acceso compartido','','ghost danger'))+'<small>Pausar mantiene el vínculo con esta cuenta.</small>':'')+'</div>':
+ btn('pair',world.request?'Revisar solicitud':world.waiting?'Ver invitación':'Vincular con un enlace','duo','soft');
+ modal('Mi perfil',`<div class="row"><div id="picPreview">${avatar(me,pic,'large')}</div><div class="grow fit"><b>${esc(world.mail)}</b>
+ ${blocked?'<br><small>La foto se administra con el espacio En pareja activo y desbloqueado.</small>':'<div class="picTools"><label class="link" for="pickPhoto">Cambiar foto</label><input id="pickPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="pickInput"><button type="button" class="danger" id="dropPhoto" '+(pic?'':'hidden')+'>Quitar</button></div>'}
+ </div></div>
+ <label>Nombre visible<input id="alias" maxlength="30" required autocomplete="off" placeholder="Tu nombre" value="${esc(world.savedName?world.person[me]:(session?.displayName||'').split(' ')[0].slice(0,30))}"></label>
+ <small>Este nombre y foto se compartirán con tu pareja en Aparta. No cambian tu perfil de Google.</small>
+ ${submit('Guardar perfil')}${access}${btn('logout','Cerrar sesión','','ghost')}`,()=>{
+  if(busy)throw Error('Espera a que termine de cargar la foto.');
+  const name=$('alias').value.trim();
+  if(!name)throw Error('Escribe tu nombre.');
+  const changed=pic!==world.pics[me];
+  if(!changed&&name===world.person[me]&&world.savedName)return closeModal();
+  return write(changed?{op:'profile',name,photo:pic,shared:true,rev:world.sv}:{op:'alias',name},'Perfil actualizado')
+ });
+ if(!blocked){
+  const input=$('pickPhoto');
+  const render=()=>{$('picPreview').innerHTML=avatar(me,pic,'large');$('dropPhoto').hidden=!pic;$('error').hidden=true};
+  input.onchange=async()=>{
+   const file=input.files[0];if(!file)return;
+   busy=true;input.disabled=true;
+   try{const next=await resizePortrait(file);if(input===$('pickPhoto')){pic=next;render()}}
+   catch(e){if(input===$('pickPhoto'))fail(e.message)}
+   finally{busy=false;input.disabled=false;input.value=''}
+  };
+  $('dropPhoto').onclick=()=>{if(!busy){pic='';render()}}
+ }
+}
+function confirmPair(){
+ const {uid,email}=world.request;
+ modal('¿Confirmas la vinculación?','<p class="fit">¿Estás seguro de compartir tu perfil, todas las metas de «En pareja» y su historial con <b>'+esc(email)+'</b>?</p><small>Solo puedes vincular una cuenta. Después podrás pausar el acceso. Si activaste el cifrado, comparte la clave de pareja por separado.</small>'+submit('Sí, vincular')+btn('close','Cancelar','','ghost'),()=>write({op:'accept',uid,email},'Cuentas vinculadas','@shared'))
+}
+function legacyLocal(){
+ try{
+  const goals=JSON.parse(localStorage.getItem('aparta.duo.device.v1')||'[]');
+  return goals.length&&Array.isArray(goals)?goals:[]
+ }catch{return []}
 }
 function duoSettings(){
- if(onDevice)return modal('Metas en este navegador','<div class="info">Si borras los datos de este navegador puedes perder tus metas. Guarda un respaldo y, cuando quieras, impórtalo en tu cuenta desde Mis metas. El cambio a la nube es manual.</div>'+(!isDemo()?btn('backup','Respaldar mis metas','download'):'')+btn('import','Importar respaldo','upload','ghost')+btn('reload','Volver al inicio','','soft'));
-
- modal('Ajustes y respaldos',`${btn('account','Mi cuenta','duo','soft')}
- <div class="info">La app busca cambios cada 15 segundos cuando está abierta. Las fechas usan la hora de la Ciudad de México.</div>
- ${btn('logout','Cerrar sesión','','ghost')}
- ${!isDemo()?btn('backup',isShared()?'Exportar metas compartidas':'Respaldar mis metas','download','ghost'):''}
- ${!isShared()?btn('import','Importar metas personales','upload','ghost'):''}
- <small>${isShared()?'La exportación contiene el historial de ambos y es de consulta. Solo puedes restaurar respaldos personales en Mis metas.':'Puedes importar el respaldo JSON personal de Aparta. Se agregará a tus metas sin sustituir las actuales.'} Guarda los archivos en privado.</small>
- <details><summary>Cómo funciona</summary><p>Las aportaciones, retiros y notas de una meta compartida se ven en ambas cuentas. Solo quien registró el movimiento puede editarlo. Quien creó la meta puede cambiar el reparto y el plazo.</p><p>Cada quien ve sus propias metas personales en la app. Quien administra Firebase puede ver los registros de ambas cuentas desde la consola. Evita anotar claves o números de cuenta.</p><p>La app lleva el conteo. No mueve dinero. El botón del ojo oculta los montos del resumen, pero los formularios y archivos muestran los valores.</p><p>En Mi plan puedes descargar recordatorios y agregarlos al calendario de tu celular.</p></details>${btn('close','Listo','','soft')}`)
+ const locked=world.locked[space],amount=locked?0:trashRows().length;
+ const label=locked?'Desbloquear':world.flags[space]?'Cifrado y bloqueo':'Activar cifrado';
+ modal('Ajustes · '+scopeName(space),`${btn('account','Mi perfil','duo','soft')}
+ ${locked?'':btn('trash','Papelera'+(amount?' ('+amount+')':''),'bin','ghost')}
+ ${btn('privacy',label,'lock','ghost')}
+ ${!locked&&!isShared()&&legacyLocal().length?btn('legacyData','Recuperar metas de este navegador','upload','soft'):''}
+ ${locked?'':'<details><summary>Archivos y recuperación</summary><div class="stack">'+
+ (!isDemo()?btn('backup','Exportar metas activas','download','ghost'):'')+
+ btn('import',isShared()?'Recuperar archivo de pareja':'Importar metas personales','upload','ghost')+
+ '<small>Los archivos se descargan sin cifrar. '+(isShared()?'Cada quien puede recuperar sus propias metas y movimientos del archivo de esta pareja.':'La importación conserva tus metas actuales.')+'</small></div></details>'}
+ <details><summary>Cómo funciona</summary>
+ <p>Las metas se guardan en Firebase con tu cuenta de Google. Espera a ver «Sincronizado» antes de cerrar. La app comprueba cambios cada 15 segundos y usa la hora de la Ciudad de México.</p>
+ <p>En pareja, los dos ven las metas, aportaciones, retiros y notas de ese espacio. Quien creó una meta puede moverla y restaurarla, y cada quien administra sus propios movimientos.</p>
+ <p>Los administradores de Firebase pueden consultar el contenido que no hayas cifrado. Usa claves distintas en cada espacio. El ojo solo oculta montos en el resumen.</p>
+ <p>Aparta no mueve dinero ni se conecta al banco. El calendario y los archivos que descargues quedan fuera del cifrado.</p></details>
+ ${btn('logout','Cerrar sesión','','ghost')}`)
 }
+function personalImport(goals,legacy=false){
+ if(isShared()||world.locked.private||goals.some(x=>x.shared))throw Error('Abre Mis metas para importar un archivo personal.');
+ validate({goals,version:1,active:goals[0]?.id||''});
+ const ids=new Set([...db.goals,...db.bin.map(x=>x.g)].map(g=>g.id));
+ const fresh=goals.filter(g=>!ids.has(g.id)).map(({removedAt,...g})=>({...g,shared:false,owner:me,part:100,tx:g.tx.map(({removedAt,...t})=>({...t,who:me}))}));
+ if(!fresh.length)throw Error('Estas metas ya están en tu cuenta o en la papelera.');
+ const label=legacy?'Recuperar metas anteriores':'Importar metas personales';
+ confirmAction(label,'Se agregarán '+fresh.length+' metas a '+esc(world.mail)+'. '+(legacy?'Confirma que son tuyas. La copia anterior permanecerá en el navegador.':'No se reemplazan metas con el mismo identificador.'),'Agregar a Mis metas',()=>{tab='auto';finish({...db,goals:db.goals.concat(fresh),active:fresh[0].id},'Metas importadas',false)})
+}
+function sharedImport(data){
+ if(!isShared()||world.locked.shared||!data.goals.every(g=>g.shared&&['a','b'].includes(g.owner)&&g.tx.every(t=>['a','b'].includes(t.who))))throw Error('Usa un archivo exportado de En pareja.');
+ const byId=new Map(db.goals.map(g=>[g.id,g]));
+ let added=0,count=0,otherFirst=0;
+ for(const old of data.goals){
+  if(db.bin.some(x=>x.g.id===old.id))continue;
+  let g=byId.get(old.id);
+  if(!g){
+   if(old.owner!==me){otherFirst++;continue}
+   const {removedAt,...definition}=old;
+   g={...definition,tx:[]};added++
+  }
+  if(g.owner!==old.owner)throw Error('El archivo no coincide con esta pareja.');
+  const existing=new Set([...g.tx,...db.removed.filter(x=>x.gid===g.id).map(x=>x.t)].map(t=>t.id));
+  const tx=old.tx.filter(t=>t.who===me&&!existing.has(t.id)).map(({removedAt,...t})=>t);
+  count+=tx.length;
+  byId.set(g.id,{...g,tx:g.tx.concat(tx)})
+ }
+ if(!added&&!count)throw Error(otherFirst?'Tu pareja debe recuperar primero las metas que creó.':'No hay datos tuyos pendientes. Revisa también la papelera.');
+ const goals=[...byId.values()];
+ const next={...db,goals,active:db.active||goals[0].id};
+ validate(next);
+ confirmAction('Recuperar mi parte','Solo usa un archivo de esta pareja. Se agregarán '+added+' metas y '+count+' movimientos tuyos, sin reemplazar los existentes. También podrían volver movimientos antiguos que eliminaste. Cada quien debe importar su parte.'+(otherFirst?' Faltan '+otherFirst+' metas que tu pareja debe recuperar primero. Vuelve a importar después.':''),'Recuperar mi parte',()=>{tab='auto';finish(next,'Tu parte se recuperó',false)})
+}
+function undoChange(){
+ if(!undo||space!==undo.space)return;
+ const prev=undo.data;
+ const keep=new Set([...prev.goals,...prev.bin.map(x=>x.g)].map(g=>g.id));
+ const added=db.goals.filter(g=>!keep.has(g.id)).map(g=>({g,when:Date.now()}));
+ if(tab!=='board')tab='home';
+ return finish({...prev,bin:prev.bin.concat(added)},'Cambio deshecho',false)
+}
+
 function duoActions(a){
  switch(a){
  case 'personal':return switchSpace('private');
@@ -556,7 +930,7 @@ function duoActions(a){
  case 'account':return account();
  case 'pair':return pair();
  case 'refresh':return pull(true);
- case 'resume':return write({op:'resume'},'Colaboración reanudada');
+ case 'resume':return confirmAction('¿Reanudar el acceso?','¿Estás seguro de volver a compartir el historial de pareja con '+esc(world.person[other()])+'?','Sí, reanudar',()=>write({op:'resume'},'Colaboración reanudada'));
  case 'reopen':return inviteResult(world.pending);
  case 'sendLink':{
   if(!navigator.share||!isLink(world.pending))return;
@@ -570,12 +944,16 @@ function duoActions(a){
   return copyBox('inviteText').then(ok=>{if(ok&&box)box.open=false;el.textContent=ok?'Listo. Pégalo en tu chat privado.':'Selecciona el texto y cópialo manualmente.'})
  }
  case 'request':return write({op:'request'},'Solicitud enviada');
- case 'accept':return write({op:'accept',uid:world.request.uid,email:world.request.email},'Cuentas vinculadas','@shared');
- case 'join':return write({op:'join',code:$('joinCode').value.trim().toUpperCase().replace(/[- ]/g,'')},'Cuentas vinculadas','@shared');
+ case 'accept':return confirmPair();
+ case 'join':{
+ const code=$('joinCode').value.trim().toUpperCase().replace(/[- ]/g,'');
+ if(!/^[A-F0-9]{12}$/.test(code))throw Error('Revisa los 12 caracteres del código.');
+ return confirmAction('¿Aceptar invitación?','¿Estás seguro de vincular esta cuenta? Compartirán el perfil y las metas de pareja.','Sí, vincular',()=>write({op:'join',code},'Cuentas vinculadas','@shared'))
+ }
  case 'invite':return write({op:'invite'},'Enlace listo');
  case 'legacyInvite':if(!$('recipient').value||!$('recipient').checkValidity())throw Error('Revisa el correo de la otra persona.');return write({op:'legacyInvite',to:$('recipient').value.trim()},'Código listo');
  case 'cancel':return confirmAction('¿Cancelar invitación?',world.request?'La solicitud se rechazará y el enlace dejará de funcionar.':'La invitación dejará de funcionar. Podrás crear otra.','Sí, cancelar',()=>write({op:'cancel'},'Invitación cancelada'));
- case 'pause':return confirmAction('Pausar colaboración','La otra cuenta conservará sus metas personales, pero perderá acceso a las compartidas. Solo podrás volver a vincular esa misma cuenta.','Pausar',()=>write({op:'pause'},'Acceso pausado'));
+ case 'pause':return confirmAction('¿Pausar el acceso?','¿Estás seguro de pausar las metas que compartes con '+esc(world.person[other()])+'? Ambos conservarán sus metas personales. Se podrá reanudar únicamente con esta misma cuenta.','Sí, pausar',()=>write({op:'pause'},'Acceso pausado'));
  case 'copy':return copyBox('code').then(x=>$('code').insertAdjacentHTML('afterend','<small>'+(x?'Copiado':'Copia el código seleccionado.')+'</small>'));
  case 'myplan':case 'bothplan':view=a==='myplan'?'mine':'both';pastMode=false;draw();return;
  case 'readonly':return toast('Solo puedes editar tus propios movimientos.');
@@ -603,12 +981,13 @@ function fail(msg){if(!$('modal').open){toast(msg);return}let p=$('error');p.hid
 function draw(){if(!world||world.gate)return;
 const g=current(),d=isDemo();
 $('nav').innerHTML=Object.entries({home:'Resumen',plan:'Mi plan',log:'Historial'}).map(([a,n])=>`<button class="navbtn ${tab===a?'on':''}" ${tab===a?'aria-current="page"':''} data-a="${a}">${ic(a,20)}${n}</button>`).join('');
-$('tools').innerHTML=ico('mask',hiddenMoney?'blind':'eye',hiddenMoney?'Mostrar montos':'Ocultar montos')+ico('settings','gear','Ajustes y respaldos');
-if(d){$('tools').innerHTML=ico('settings','gear','Ajustes y respaldos');$('main').innerHTML=switcher()+baseView();$('nav').innerHTML='';return}
+$('tools').innerHTML=ico('mask',hiddenMoney?'blind':'eye',hiddenMoney?'Mostrar montos':'Ocultar montos')+ico('settings','gear','Ajustes')+profileButton();
+if(world.locked[space]){$('nav').innerHTML='';$('tools').innerHTML=ico('settings','gear','Ajustes')+profileButton();$('main').innerHTML=switcher()+lockView();return}
+if(d){$('tools').innerHTML=ico('settings','gear','Ajustes')+profileButton();$('main').innerHTML=switcher()+baseView();$('nav').innerHTML='';return}
 if(tab==='board')return dashboard();
 const p=plan(g);
 $('main').innerHTML=`${switcher()}${db.goals.length>1?'<button class="link backList" data-a="goals">'+ic('down',18)+'Todas las metas ('+db.goals.length+')</button>':''}<div class="between titleline"><button data-a="goals" class="goalbtn" aria-label="Cambiar meta, ${esc(g.name)}"><span class="ico">${ic(g.symbol,24)}</span><span class="goaltext" style="min-width:0">${d?'<span class="demoMobile" style="display:none">Ejemplo</span>':''}<span class="row"><h1 class="cut">${esc(g.name)}</h1>${ic('down',19)}</span></span></button><div class="row" style="flex:none">${d?'<span class="badge demo">Ejemplo</span>':''}${g.shared&&g.owner!==me?btn('new','Nueva meta','plus','ghost compact'):btn('edit','Editar meta','edit','ghost compact')}${g.shared&&g.owner!==me?'':ico('new','plus','Nueva meta')}</div></div>
-${broken||memory?'<div class="notice spaced">'+(broken?'Hay datos que no se pudieron leer. Entra a Ajustes para recuperar tu archivo.':'Este navegador bloquea el guardado. Tus cambios solo duran esta sesión. Guarda una copia antes de cerrar.')+'</div>':''}
+
 ${tab==='home'?home(g,p):tab==='plan'?planView(g.shared&&view==='mine'?mine(g):g,g.shared&&view==='mine'?myPlan(g):p):historyView(g,p)}
 <div class="hint foot">${ic(g.shared?'duo':'lock',15)}${g.shared?'Meta compartida':'Meta personal'} · MXN <button class="link" data-a="compare">Comparar con el banco</button></div>`;
 if(tab==='home')plot(g,p);if(tab==='plan')schedule();if(tab==='log')renderLog();
@@ -696,7 +1075,7 @@ function dashboard(){
  <div class="monthInfo"><span>Te falta aportar en ${longMonths[dt(today).getMonth()]}</span><b class="number fit">${fmt(monthLeft)}</b></div>
  </section>
  ${expired?'<p class="small amber lateHint">El cálculo del mes excluye metas con el plazo vencido.</p>':''}
- <div class="between groupTitle"><h1>${joint?'Metas en pareja':'Mis metas'} <span>${count}</span></h1>${btn('new','Nueva meta','plus','primary compact')}</div>
+ <div class="between groupTitle"><h1>${joint?(world.linked?'Nuestras metas':'Metas en pareja'):'Mis metas'} <span>${count}</span></h1>${btn('new','Nueva meta','plus','primary compact')}</div>
  ${count>=5?'<div class="boardTools"><input id="findGoal" type="search" aria-label="Buscar una meta" autocomplete="off" placeholder="Buscar meta" value="'+esc(boardFilter)+'"><select aria-label="Ordenar metas" id="orderGoals"><option value="due">Próximo aporte</option><option value="progress">Mayor avance</option><option value="alpha">Nombre A–Z</option></select></div>':''}
  <div id="overview"></div><div class="hint foot">${ic(joint?'duo':'lock',15)}${joint?'Avance de ambos · Próximos aportes tuyos':'Metas personales · MXN'}</div>`;
  function paint(){
@@ -800,8 +1179,8 @@ ${field('first','Primera aportación',g.first,g.start)}
 </div></details>
 <div id="preview" class="info" aria-live="polite"></div>
 ${submit(edit?'Guardar cambios':'Crear mi plan')}
-<div class="formTip">${isShared()?'Ambos verán la meta, los movimientos y las notas.':onDevice?'Se guarda en este navegador.':'Esta meta queda fuera de «En pareja». El administrador de Firebase puede consultar los registros en la consola.'}</div>
-${edit?btn('remove','Eliminar meta','','danger ghost'):''}`,()=>{
+<div class="formTip">${isShared()?'Ambos verán la meta, los movimientos y las notas.':world.flags.private?'Tu meta se guardará cifrada.':'Solo tú la ves en la app. Puedes activar el cifrado en Ajustes.'}</div>
+${edit?btn('remove','Mover a la papelera','','danger ghost'):''}`,()=>{
 if(!$('name').value.trim())throw Error('Dale un nombre a tu meta.');
 let x=read(),next={...db,goals:edit?db.goals.map(y=>y.id===x.id?x:y):[...db.goals,x],active:x.id};
 tab=!edit&&next.goals.length>1?'board':'home';if(!edit)boardFilter='';finish(next,edit?'Meta actualizada':'Tu plan está listo');window.scrollTo(0,0)
@@ -823,7 +1202,7 @@ ${!old&&sign>0&&p.left?'<div class="inline">'+[...new Set([Math.ceil(p.next.due/
 ${field('day','Fecha del movimiento',old?.d||today,g.start,today)}
 <label>Nota <span class="muted">(opcional)</span><input id="note" maxlength="120" placeholder="Ej. Pago de quincena" value="${esc(old?.note)}"></label>
 <div id="preview" class="info"></div>
-${submit(old?'Guardar cambios':sign>0?'Guardar aportación':'Guardar retiro')}${old?btn('delete:'+id,'Eliminar movimiento','','danger ghost'):''}`,()=>{
+${submit(old?'Guardar cambios':sign>0?'Guardar aportación':'Guardar retiro')}${old?btn('delete:'+id,'Mover a la papelera','','danger ghost'):''}`,()=>{
 let ng=prepare();change(ng,old?'Movimiento actualizado':sign<0?'Retiro registrado':sum(ng)>=g.target?'¡Meta alcanzada!':'Aportación registrada')
 });
 function prepare(){let v=cents($('amount').value),d=$('day').value;if(!v)throw Error('Escribe un monto mayor que cero, con hasta dos decimales.');if(!validDate(d)||d<g.start||d>today)throw Error('La fecha debe quedar entre el inicio y hoy.');
@@ -872,23 +1251,34 @@ function ics(){let g=current(),lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-/
 for(let r of myPlan(g).future.slice(0,60)){let d=r.d.replaceAll('-','');lines.push('BEGIN:VEVENT','UID:'+g.id+'-'+d+'@aparta.local','DTSTAMP:'+stamp,'DTSTART:'+d+'T090000','DTEND:'+d+'T091000','SUMMARY:Apartar mi ahorro','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Apartar mi ahorro','END:VALARM','END:VEVENT')}
 lines.push('END:VCALENDAR','');download('Aparta-recordatorios.ics',lines.join('\r\n'),'text/calendar;charset=utf-8');closeModal()}
 function confirmAction(title,body,label,action){modal(title,'<p class="fit">'+body+'</p>'+submit(label,'ghost danger')+btn('close','Cancelar','','soft'),action)}
-$('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>15e6)throw Error('El archivo supera los 15 MB.');
+$('file').onchange=async e=>{const origin=session,scope=space,sourceDB=db;let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>15e6)throw Error('El archivo supera los 15 MB.');
 let data=validate(JSON.parse(await f.text()));if(!data.goals.length)throw Error('No hay metas en ese archivo.');
-if(isShared()||data.goals.some(x=>x.shared))throw Error('Usa únicamente un respaldo personal en Mis metas.');
-let fresh=data.goals.map(g=>({...g,shared:false,owner:me,part:100,id:uid(),tx:g.tx.map(t=>({...t,who:me}))}));
-confirmAction('Importar metas personales','Se agregarán '+fresh.length+' metas. Si ya las importaste, se duplicarán.','Agregar metas',()=>{tab='auto';finish({version:1,goals:db.goals.concat(fresh),active:fresh[0].id},'Metas importadas')})
+if(origin!==session||scope!==space||sourceDB!==db||world.locked[space])throw Error('Cambió el espacio. Vuelve a abrir el archivo.');
+if(isShared())sharedImport(data);else personalImport(data.goals);
+
 }catch(err){fail(err instanceof SyntaxError?'Selecciona un respaldo JSON de Aparta.':err.message)}};
 function action(key){if(writing)return;
-if(key==='leaveLink'){clearLink();return session?gate():welcome()}if(key==='device')return openDevice();if(key==='login')return login();
+if(key==='leaveLink'){clearLink();return session?gate():welcome()}if(key==='login')return login();
 if(key==='reload')return location.reload();
-if(onDevice&&['pair','shared','join','invite','refresh'].includes(key))return duoSettings();if(key==='logout')return authApi.signOut(auth).catch(()=>fail('No se pudo cerrar la sesión.'));
-if(!world||world.gate){if(['refresh','join','request'].includes(key))return duoActions(key);return}
+if(key==='logout')return authApi.signOut(auth).catch(()=>fail('No se pudo cerrar la sesión.'));
+if(key==='close')return closeModal();if(!world||world.gate){if(['refresh','join','request'].includes(key))return duoActions(key);return}
 let [a,id]=key.split(':'),g=current(),demoMode=isDemo();
 if(a==='home'&&tab==='board')return openBoard();
+if(world.locked[space]&&!['personal','shared','pair','account','unlock','settings','close','refresh','privacy','pause','resume','cancel','invite','copyInvite','sendLink','reopen','accept','copy'].includes(a))return askKey();
 if(['home','plan','log'].includes(a)){pastMode=false;return go(a)}
 if(demoMode&&['deposit','edit','withdraw','tx','delete','remove'].includes(a))return goalForm();
 switch(a){
 case 'close':return closeModal();
+case 'trash':return trash();
+case 'restoreGoal':return restoreGoal(id);
+case 'restoreTx':return restoreTx(id,key.split(':')[2]);
+case 'legacyData':return personalImport(legacyLocal(),true);
+case 'privacy':return privacy();
+case 'genKey':return newKey();
+case 'copyKey':return copyBox('freshKey').then(ok=>{if($('keyStatus'))$('keyStatus').textContent=ok?'Clave copiada. Pégala en tu gestor y limpia el portapapeles al terminar.':'Copia la clave manualmente.'});
+case 'unlock':return askKey();
+case 'lockSpace':return lockSpace();
+case 'sealMine':return enableCipher(vaultKeys.shared);
 case 'mask':hiddenMoney=!hiddenMoney;return draw();
 case 'settings':return settings();
 case 'goals':return openBoard();
@@ -898,11 +1288,11 @@ case 'quick':if(!db.goals.some(x=>x.id===id))return;save({...db,active:id});retu
 case 'select':view='mine';pastMode=false;save({...db,active:id});return go('home');
 case 'new':return goalForm();
 case 'edit':return goalForm(true);
-case 'remove':return confirmAction('Eliminar meta','Se eliminará “'+esc(g.name)+'” y todo su historial.','Eliminar meta',()=>{let arr=db.goals.filter(x=>x.id!==g.id);tab='auto';finish({...db,goals:arr,active:arr[0]?.id||''},'Meta eliminada')});
+case 'remove':return archiveGoal(g);
 case 'deposit':return movement();
 case 'withdraw':return movement(-1);
 case 'tx':return movement(1,id);
-case 'delete':return confirmAction('Eliminar movimiento','Se actualizarán el saldo y las aportaciones pendientes.','Eliminar movimiento',()=>change({...g,tx:g.tx.filter(t=>t.id!==id)},'Movimiento eliminado'));
+case 'delete':return archiveMove(g,id);
 case 'filter':filterType=id;showN=20;return draw();
 case 'pending':case 'past':pastMode=a==='past';showN=20;return schedule();
 case 'more':showN+=30;return tab==='log'?renderLog():schedule();
@@ -910,16 +1300,16 @@ case 'simulate':return simulate();
 case 'ics':return calendar();
 case 'calendar':return ics();
 case 'csv':return csv();
-case 'backup':return download('Aparta-respaldo-'+today+'.json',JSON.stringify(db,null,2),'application/json');
-case 'recover':download('Aparta-recuperar.json',raw,'application/json');return confirmAction('Recuperación','Comprueba que descargaste la copia de tus datos dañados. Si ya la tienes, puedes habilitar la restauración de otro respaldo.','Habilitar restauración',()=>{broken=false;settings()});
+case 'backup':return download('Aparta-respaldo-'+today+'.json',JSON.stringify({version:1,goals:db.goals,active:db.active},null,2),'application/json');
+
 case 'import':return $('file').click();
-case 'undo':if(undo&&space===undo.space){let prev=undo.data;if(tab!=='board')tab='home';finish(prev,'Cambio deshecho',false)}return;
+case 'undo':return undoChange();
 default:return duoActions(a);
 }}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();try{action(b.dataset.a)}catch(err){fail(err.message)}});
 document.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target.value;showN=20;renderLog()}});
 $('close').innerHTML=ic('close',20);
-window.addEventListener('focus',()=>{if(onDevice&&!$('modal').open&&today!==dayMX()){today=dayMX();draw()}});
+window.addEventListener('pagehide',()=>{vaultKeys={private:null,shared:null};if($('modal').open)closeModal()});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 window.addEventListener('resize',()=>{if(world&&!world.gate&&!isDemo()&&tab==='home')plot(current(),plan(current()))});
 $('modal').addEventListener('cancel',e=>{e.preventDefault();if(!writing)closeModal()});
 boot();
